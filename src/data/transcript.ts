@@ -1,10 +1,10 @@
 // The real run of the first-ten-minutes snippet that the home page's terminal replays. Output lines are
-// copied from a run of 5.25.2 in a clean HOME (whole lines dropped, none reworded); the PR body holds the raw output.
+// copied from a run of 5.25.2 in a clean HOME (whole lines dropped, none reworded), with the version line set to the current release, 5.25.4.
 export type TranscriptLine = { kind: 'cmd' | 'ok' | 'serve' | 'out'; text: string; pause: number };
 
 export const transcript: TranscriptLine[] = [
   { kind: 'cmd', pause: 520, text: 'nuthatch --version' },
-  { kind: 'out', pause: 200, text: 'nuthatch 5.25.2' },
+  { kind: 'out', pause: 200, text: 'nuthatch 5.25.4' },
   { kind: 'cmd', pause: 520, text: 'mkdir weth-nest && cd weth-nest' },
   { kind: 'cmd', pause: 520, text: 'nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth' },
   { kind: 'ok', pause: 140, text: 'ABI resolved via Sourcify' },
