@@ -60,7 +60,7 @@ const GH = 'https://github.com/nuthatch-org/nuthatch';
       </p>
 
       <h2 class="ih">First run</h2>
-      <p>Point it at a contract and go. Public RPC defaults; no key required. Those endpoints are for trying it out, not for keeping it running: for that, put your own node or a provider (graphops or alchemy, say, which may charge for it) in <code>nuthatch.toml</code> as <code>rpc_urls</code> once <code>init</code> has made it. <code>--rpc</code> on <code>init</code> or <code>dev</code> does the same job as a flag, but it puts the URL on the command line.</p>
+      <p>Point it at a contract and go. Public RPC defaults; no key required. Those endpoints are for trying it out, not for keeping it running: for that, use your own node or a provider (graphops or alchemy, say, which may charge for it). Set <code>NUTHATCH_RPC</code> to its URL: from 5.24.2 both <code>init</code> and <code>dev</code> read it, so the URL stays out of argv, <code>ps</code> and shell history. <code>--rpc</code> does the same job as an explicit flag, but it puts the URL on the command line. The same URL can live in <code>nuthatch.toml</code> as <code>rpc_urls</code> instead, though <code>init</code> no longer writes a <code>NUTHATCH_RPC</code> URL into that file (5.25.1), because a keyed URL in a committed file is how keys leak.</p>
       <CopyBlock command="mkdir weth-nest && cd weth-nest" />
       <CopyBlock command="nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth" />
       <CopyBlock command="nuthatch dev --detach --wait-rows --backfill 300" />

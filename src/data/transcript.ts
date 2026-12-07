@@ -1,5 +1,5 @@
 // The real run of the first-ten-minutes snippet that the home page's terminal replays. Output lines are
-// copied from a run of 5.25.2 in a clean HOME (whole lines dropped, none reworded), with the version line set to the current release, 5.25.4.
+// copied from a run of 5.25.4 (aarch64-apple-darwin, sha256 verified) in a clean HOME, whole lines dropped, none reworded.
 export type TranscriptLine = { kind: 'cmd' | 'ok' | 'serve' | 'out'; text: string; pause: number };
 
 export const transcript: TranscriptLine[] = [
@@ -10,11 +10,11 @@ export const transcript: TranscriptLine[] = [
   { kind: 'ok', pause: 140, text: 'ABI resolved via Sourcify' },
   { kind: 'ok', pause: 320, text: "scaffolded nest 'weth-nest' (1 contract(s), 4 table(s)) in ." },
   { kind: 'cmd', pause: 520, text: 'nuthatch dev --detach --wait-rows --backfill 300' },
-  { kind: 'serve', pause: 160, text: 'nuthatch dev is serving at http://127.0.0.1:8288 (pid 15304)' },
+  { kind: 'serve', pause: 160, text: 'nuthatch dev is serving at http://127.0.0.1:8288 (pid 70542)' },
   { kind: 'cmd', pause: 520, text: 'nuthatch sql "SELECT count(*) FROM weth__transfer"' },
   { kind: 'out', pause: 60, text: ' count_star() ' },
   { kind: 'out', pause: 60, text: '--------------' },
-  { kind: 'out', pause: 60, text: ' 890          ' },
+  { kind: 'out', pause: 60, text: ' 802          ' },
   { kind: 'out', pause: 200, text: '(1 row)' },
 ];
 
