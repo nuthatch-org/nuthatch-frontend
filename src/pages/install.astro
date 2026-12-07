@@ -59,6 +59,25 @@ const GH = 'https://github.com/nuthatch-org/nuthatch';
         no glibc dependency whose behaviour under load has not been measured. The installer does not fetch that one.
       </p>
 
+      <h2 class="ih">First run</h2>
+      <p>Point it at a contract and go. Public RPC defaults; no key required. Those endpoints are for trying it out, not for keeping it running: for that, use your own node or a provider (graphops or alchemy, say, which may charge for it). Set <code>NUTHATCH_RPC</code> to its URL: from 5.24.2 both <code>init</code> and <code>dev</code> read it, so the URL stays out of argv, <code>ps</code> and shell history. <code>--rpc</code> does the same job as an explicit flag, but it puts the URL on the command line. The same URL can live in <code>nuthatch.toml</code> as <code>rpc_urls</code> instead, though <code>init</code> no longer writes a <code>NUTHATCH_RPC</code> URL into that file (5.25.1), because a keyed URL in a committed file is how keys leak.</p>
+      <CopyBlock command="mkdir weth-nest && cd weth-nest" />
+      <CopyBlock command="nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth" />
+      <CopyBlock command="nuthatch dev --detach --wait-rows --backfill 300" />
+      <CopyBlock command='nuthatch sql "SELECT count(*) FROM weth__transfer"' />
+      <p class="note">
+        <code>init</code> writes into the current directory, which is why the first line makes an empty one. <code>sql</code> runs inside <code>weth-nest</code>; from another directory add <code>--dir weth-nest</code>. <code>init</code> resolves each contract's ABI (proxies included), scaffolds a nest, and
+        writes a <code>schema.json</code>, an <code>llms.txt</code>, and a Claude Code skill. Pass
+        several addresses to index a multi-contract nest. Omit <code>--chain</code> and <code>init</code>
+        probes all nine built-in chains for the contract's bytecode. <code>--backfill 300</code> starts
+        300 blocks behind the tip, so there are rows within seconds; without it <code>dev</code>
+        backfills from the contract's deployment block, which for a contract with a long history wants
+        your own archive-capable RPC. <code>dev</code> follows the tip and
+        serves <code>/tables</code>, <code>/table/{'{'}name{'}'}</code>, read-only <code>/sql</code>,
+        balances and <code>/metrics</code> on one local endpoint, which <code>nuthatch mcp</code> bridges
+        to an agent.
+      </p>
+
       <h2 class="ih" id="flight-build">The flight build</h2>
       <p>
         From 5.17.0 every release also carries <code>nuthatch-flight-&lt;target&gt;.tar.gz</code> for
@@ -98,9 +117,9 @@ const GH = 'https://github.com/nuthatch-org/nuthatch';
         anyone who wants one, and for <a href="/docs/operate/scaled/">scaled mode</a>, where Postgres
         replaces the embedded hot store across a fleet.
       </p>
-      <CopyBlock command='docker run --rm -v "$PWD/nest:/nest" -p 127.0.0.1:8288:8288 ghcr.io/nuthatch-org/nuthatch:5.25.4' prompt={true} />
+      <CopyBlock command='docker run --rm -v "$PWD/weth-nest:/nest" -p 127.0.0.1:8288:8288 ghcr.io/nuthatch-org/nuthatch:5.25.4' prompt={true} />
       <p class="note">
-        The image runs <code>dev</code> on the nest mounted at <code>/nest</code>, bound to
+        Run it from the directory that holds the <code>weth-nest</code> made in First run. The image runs <code>dev</code> on the nest mounted at <code>/nest</code>, bound to
         <code>0.0.0.0:8288</code> inside the container, so publish it to loopback as above.
         <code>:5.25.4</code> and <code>:latest</code> are the embedded build; pin the version for anything
         you care about. <code>:5.25.4-scaled</code> carries the Postgres driver and the <code>worker</code>,
@@ -108,26 +127,6 @@ const GH = 'https://github.com/nuthatch-org/nuthatch';
         image carries the graph build: on an arm64 Linux host, or to serve GraphQL, use a binary.
         The compose files live in the
         <a href="https://github.com/nuthatch-org/nuthatch" rel="noopener">repo</a>.
-      </p>
-
-      <h2 class="ih">First run</h2>
-      <p>Point it at a contract and go. Public RPC defaults; no key required. Those endpoints are for trying it out, not for keeping it running: for that, set <code>NUTHATCH_RPC</code> to your own node or a provider, which may charge for it. From 5.24.2 both <code>init</code> and <code>dev</code> read it, so the URL stays out of argv, <code>ps</code> and shell history; <code>--rpc</code> is the explicit-flag fallback.</p>
-      <CopyBlock command="export NUTHATCH_RPC=https://your-endpoint.example" />
-      <CopyBlock command="mkdir weth-nest && cd weth-nest" />
-      <CopyBlock command="nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth" />
-      <CopyBlock command="nuthatch dev --detach --wait-rows --backfill 300" />
-      <CopyBlock command='nuthatch sql "SELECT count(*) FROM weth__transfer"' />
-      <p class="note">
-        <code>init</code> writes into the current directory, which is why the first line makes an empty one. <code>sql</code> runs inside <code>weth-nest</code>; from another directory add <code>--dir weth-nest</code>. <code>init</code> resolves each contract's ABI (proxies included), scaffolds a nest, and
-        writes a <code>schema.json</code>, an <code>llms.txt</code>, and a Claude Code skill. Pass
-        several addresses to index a multi-contract nest. Omit <code>--chain</code> and <code>init</code>
-        probes all nine built-in chains for the contract's bytecode. <code>--backfill 300</code> starts
-        300 blocks behind the tip, so there are rows within seconds; without it <code>dev</code>
-        backfills from the contract's deployment block, which for a contract with a long history wants
-        your own archive-capable RPC. <code>dev</code> follows the tip and
-        serves <code>/tables</code>, <code>/table/{'{'}name{'}'}</code>, read-only <code>/sql</code>,
-        balances and <code>/metrics</code> on one local endpoint, which <code>nuthatch mcp</code> bridges
-        to an agent.
       </p>
 
       <hr class="divider ih-div" />
