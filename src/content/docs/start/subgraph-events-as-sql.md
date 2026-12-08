@@ -131,7 +131,64 @@ window there: read `_meta { block { number } }` for its head, then count the ent
 `blockNumber_lte` set to that block. That step was not run here.
 
 On Lido the nest and `eth_getLogs` agreed: 2,251 `Transfer` events each, over blocks 26579170 to 26584171
-(measured, from the run of the commands above in an empty `HOME`). Stop it when you are done:
+(measured, from the run of the commands above in an empty `HOME`). Keep the nest running for the next step; stop it with `nuthatch stop --dir nest` when you are done.
+
+## 8. Check your counts against the subgraph
+
+Step 7 proves the nest has every log. This step asks whether it agrees with what the subgraph itself
+serves. It is two lists of numbers over the same blocks, one per event from the nest and one per entity
+from the subgraph's GraphQL, and you read them side by side.
+
+**The nest half** counts every table over the window from step 7 (`$S` and `$B`):
+
+```sh
+curl -s localhost:8288/tables | jq -r '.tables[].table' | while read t; do
+  n=$(curl -s localhost:8288/sql -H 'content-type: application/json' \
+    -d "{\"q\": \"select count(*) as n from $t where block_number between $S and $B\"}" | jq -r '.rows[0].n')
+  echo "$t $n"
+done | awk '$2 > 0'
+```
+
+On Lido over blocks 26581957 to 26586958 this printed `lido__transfer 1974`, `lido__approval 782`,
+`lido__submitted 152`, `withdrawal_queue__withdrawal_claimed 84` and `withdrawal_queue__withdrawal_requested 77`, then
+three tables with 3 rows or fewer. On Gravity (`--backfill 20500000`, blocks 6086959 to 26586965) it printed
+`gravity__new_gravatar 73` and `gravity__updated_gravatar 19`, 92 in all, the same total as the table above.
+Both runs are measured, with `nuthatch 5.25.4` and an Alchemy RPC, on a different day's tip than the table above.
+
+**The GraphQL half** pages through one entity over the same blocks. GraphQL has no count, so the loop
+walks `id_gt` until a page comes back short. Lido's `LidoTransfer` is written once per `Transfer` log and
+has a `block` field:
+
+```sh
+GQL="https://gateway.thegraph.com/api/<API_KEY>/subgraphs/id/<SUBGRAPH_ID>"   # placeholder, see below
+curl -s "$GQL" -H 'content-type: application/json' -d '{"query":"{ _meta { block { number } } }"}' | jq '.data._meta.block.number'
+
+last="0x"; total=0
+while :; do
+  page=$(curl -s "$GQL" -H 'content-type: application/json' -d "{\"query\":\"{ lidoTransfers(first: 1000, orderBy: id, where: {block_gte: $S, block_lte: $B, id_gt: \\\"$last\\\"}) { id } }\"}" | jq -c '.data.lidoTransfers')
+  k=$(echo "$page" | jq length); total=$((total + k)); [ "$k" -lt 1000 ] && break
+  last=$(echo "$page" | jq -r '.[-1].id')
+done
+echo "$total"
+```
+
+**Untested half.** I found no public GraphQL endpoint for these subgraphs that answers without a key. The
+Graph's gateway replied `auth error: missing authorization header`, the old `api.thegraph.com` hosted
+URL returned a redirect, and the Studio and Goldsky URLs I tried returned not-found. So `<API_KEY>` and
+`<SUBGRAPH_ID>` above are placeholders for your own, and **this GraphQL loop was not run**. The field
+names come from Lido's `schema.graphql`, and the loop has not been checked against a live endpoint.
+
+How to read the two lists:
+
+- **The subgraph must have reached `$B`.** If `_meta` reports a block below `$B`, lower `$B` to that block and
+  re-run the nest half with it, or the subgraph will look short.
+- **Compare an entity with the event that makes it.** `LidoTransfer` is one row per `Transfer` log, so it
+  should equal `lido__transfer`. An entity a mapping updates in place (a `Gravatar`, a `Pair`) is not one row
+  per event, so its count will not match a per-event count. That is the mapping, not a fault in the nest.
+- **A mapping may skip logs** (a guard clause, a filter), so a subgraph count below the nest's can be right.
+  A count above the nest's is the one to chase: it points at logs the nest did not decode.
+
+Stop the nest when you are done:
 
 ```sh
 nuthatch stop --dir nest
