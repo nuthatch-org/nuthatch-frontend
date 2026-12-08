@@ -1,15 +1,17 @@
 ---
 title: "Your subgraph's events as SQL in 10 minutes"
 description: "Point nuthatch at a subgraph manifest, index the events it declares and query them as SQL. Measured on five public subgraphs, with the limits stated."
-order: 2
+order: 3
 checked: 5.25.4 (2026-12-08)
 ---
 
-Nuthatch does not run mappings: it never executes the AssemblyScript in a subgraph. It reads the manifest,
-indexes the events the manifest declares and exposes them as SQL over HTTP. It is not a drop-in GraphQL
-replacement, and nothing on this page makes it one. What you get is the event-derived layer of your
-subgraph, as tables you can query, which is enough to check a manifest or to build a
-[fallback](/docs/build/subgraph-fallback/) for the event-derived reads.
+The limit first: nuthatch runs no mappings and gives you raw events only. It never executes the
+AssemblyScript in a subgraph, so no entities are built, and a contract the mapping discovers at run time
+is not followed. It reads the manifest, indexes the events the manifest declares for fixed addresses (and
+for factory-created contracts where `init` can name the rule) and exposes them as SQL over HTTP. It is not
+a drop-in GraphQL replacement, and nothing on this page makes it one. What you get is a table per
+declared event, which is enough to check a manifest or to build a
+[fallback](/docs/build/subgraph-fallback/) for reads that come straight from events.
 
 Everything below was run on 2026-12-08 with the released `nuthatch 5.25.4` binary, installed with the
 documented one-liner into an empty `HOME`. The numbers come from those runs.
@@ -55,8 +57,8 @@ the ABIs the manifest names and carries each `startBlock` across. It prints one 
 count. On Lido, in 0.15 s:
 
 ```text
+  ✓ lido_dao                     0xb8ffc3cd6e7cf5a098a1c92f48009765b24088dc  start=11473216  1 event(s)
   ✓ lido                         0xae7ab96520de3a18e5e111b5eaab095312d7fe84  start=11473216  19 event(s)
-  ✓ staking_router               0xfddf38947afb03c621c71b06c9c70bce73f12999  start=17175000  1 event(s)
   …
     13 contract(s), 0 template(s), 78 table(s) on mainnet
 ```
@@ -88,7 +90,9 @@ time until curl -s localhost:8288/ready | jq -e '.lag_blocks == 0' >/dev/null; d
 ```
 
 `--wait-rows` returns once the first row is in; the second command waits until the nest is level with the
-chain's tip. On Lido, measured from the start of `dev`: first rows in 0.5 s and at tip in 2.6 s.
+chain's tip. On Lido, measured from the start of `dev`: first rows in 0.5 s and at tip in 2.6 s. The
+"10 minutes" holds for a bounded window like this one; a full-history backfill (about 15.1 million blocks
+for Lido) takes far longer and was not timed.
 
 ## 6. Query it
 
@@ -145,7 +149,7 @@ and block range. The nest counts are decoded events, not subgraph entities. The 
 | Lido (13 contracts) | 5,000: 26579111-26584111 | 0.15 s | 0.5 s | 2.6 s | 3,424 | 78 of 78 | none |
 | Uniswap v2 (factory, `Pair` template) | 20,000: 26564104-26584104 | 0.36 s | 3.1 s | 7.4 s | 14,114 | 6 of 6 | none |
 | Uniswap v3 (factory, `Pool` template) | 20,000: 26564107-26584108 | 0.24 s | 1.9 s | 5.2 s | 6,829 | 6 of 6 | none |
-| ENS (12 contracts) | 50,000: 26534119-26584123 | 0.14 s | 7.2 s | 52.4 s | 389,827 | 70 of 85 | 15 `ENSv2Registry` template tables |
+| ENS (12 contracts) | 50,000: 26534119-26584123 | 0.14 s | 7.2 s | 52.4 s | 389,827 | 70 of 85 | 15 `ENSv2Registry` template tables: 0 rows in the nest, 1,172 logs on the chain (see below) |
 | Gravity (`graphprotocol/example-subgraph`) | 20,500,000: 6084144-26584150, from before its first event | 0.15 s | 2.0 s | 65.9 s | 92 | 2 of 2 | none |
 
 Times are from the start of `dev`, polled once a second, so "at tip" is good to about a second. The table
@@ -157,21 +161,32 @@ worked example above: the tip had moved.
   the window: a swap on an older pair is not in the nest, and the raw count was filtered to the addresses
   created in the window to compare like with like. `init` also warned that the template handles 5 of the
   6 (v2) or 9 (v3) events its ABI defines, the rest are not indexed.
-- **ENS.** The 15 tables not compared belong to a template with no creating event in the manifest, so
-  `init` warned it "will index nothing until you add a `[[factories]]` rule", and they hold 0 rows.
-  `init` also skipped three data sources with no `source.address` (`Resolver`, `ENSv2RegistryDiscovery`,
-  `PermissionedResolver`): their events are not in the nest at all, and I did not count them on the chain.
-- **Gravity** has no `startBlock` in its manifest, and its events are old (the first is after block 6,175,244),
-  so `--backfill` has to be large enough to reach them. A 100,000-block window returned no row and
-  `dev --wait-rows` gave up with exit code 11 after 60 s (a separate run, measured). The full-history run in
+- **ENS: 70 of 85 is a real gap, not a rounding.** All 70 tables of the 12 declared contracts matched. The
+  other 15 belong to the `ENSv2Registry` template, and they hold 0 rows because nuthatch never learns
+  which addresses to index for them. The subgraph starts that template from mapping code, in two ways: its
+  `VerifiableFactory.ProxyDeployed` handler picks registry proxies by their implementation address, and an
+  address-less data source, `ENSv2RegistryDiscovery`, starts one for any contract that emits
+  `LabelRegistered`, `LabelReserved` or `ParentUpdated`. Neither is in the manifest as a rule `init` can
+  copy, so `init` warned the template "will index nothing until you add a `[[factories]]` rule", and
+  skipped the address-less source (with `Resolver` and `PermissionedResolver`, which also have no
+  `source.address`). On the chain, raw `eth_getLogs` over the same window finds 84 contracts other than
+  the `RootRegistry` and `ETHRegistry` emitting those three events, and 1,172 logs from them of the 15 events
+  those tables hold (measured after the fact, with the same Alchemy RPC). A `ProxyDeployed` rule would
+  not fix it: the factory also deploys resolvers and accounts that the subgraph filters out by
+  implementation, and only 44 of the 84 were deployed by the factory inside the window. So for ENSv2 the
+  nest is missing what the subgraph would index, and the count check cannot see it, because it compares
+  only addresses the nest knows.
+- **Gravity** has no `startBlock` in its manifest, and its events are old (the run below indexed its first one at block 6,175,295),
+  so `--backfill` has to be large enough to reach them. A 100,000-block window indexed no row within 60 s,
+  and `dev --wait-rows --wait-timeout 60` exited 11 (a separate run, measured; the default timeout is 300 s). The full-history run in
   the table took 66 s.
 - **Compound v2** (`graphprotocol/compound-v2-subgraph`) failed in `init`:
-  `parsing ABI nest/abis/comptroller.json: duplicate field self.constructor`. I replaced it and it is not
+  `parsing ABI nest/abis/comptroller.json`, caused by ``duplicate field `self.constructor` ``. I replaced it and it is not
   in the table.
 
-No table of a declared contract or a created template disagreed with the chain. That says the manifest, the
-ABIs and the start blocks are right for these events. It says nothing about the entities a subgraph builds
-from them.
+No table of a declared contract or of a factory rule `init` wired up disagreed with the chain. That says
+the manifest, the ABIs and the start blocks are right for those events. It says nothing about contracts
+the mapping discovers at run time (ENSv2 above), and nothing about the entities a subgraph builds.
 
 ## What it does not do
 
@@ -182,9 +197,12 @@ from them.
 - **`eth_call`-derived fields are not computed.** A field a mapping fills by calling the contract (token
   symbols and decimals, balances read from storage) is not in the event, so it is not in the table.
 - **Factory-created contracts need the rule.** Only where `init` could name the template from an event
-  parameter is it wired up; the rest are listed by name for you to add to `nuthatch.toml`.
-- **It is not a GraphQL endpoint.** The [fallback guide](/docs/build/subgraph-fallback/) says the default binary answers `POST /graphql` with `404`; I did not test that here.
+  parameter is it wired up; the rest are listed by name for you to add to `nuthatch.toml`. A data source
+  with no address, which a subgraph uses to catch an event from any contract, is skipped.
+- **It is not a GraphQL endpoint.** The default binary answers `POST /graphql` with `404`. A separate
+  `nuthatch-graph` download serves a partial Graph-dialect GraphQL; see the
+  [fallback guide](/docs/build/subgraph-fallback/). Neither was tested here.
 
 Related: [build a subgraph fallback](/docs/build/subgraph-fallback/), the
 [quickstart](/docs/start/quickstart/) for a plain contract address, and the
-[RPC section of the quickstart](/docs/start/quickstart/#bring-your-own-rpc-for-real-backfills).
+[note on public RPCs in the quickstart](/docs/start/quickstart/#a-word-on-the-free-public-rpcs).
