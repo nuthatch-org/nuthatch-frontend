@@ -4,6 +4,7 @@ import CopyBlock from '../../components/CopyBlock.astro';
 import { getCollection } from 'astro:content';
 import { stopgaps } from '../../data/stopgaps';
 import { publicNests } from '../../data/public-nests';
+import { breakableRepo } from '../../lib/breakable-repo';
 
 const hostedAreas = [
   {
@@ -154,7 +155,7 @@ const tierLabel = (t: number) => (t === 0 ? 'Tier 0 · beachhead' : `Tier ${t}`)
               <div class="chains">
                 <span class="chain">{p.chain}</span>
               </div>
-              <a class="repolink" href={p.endpoint + '/ready'}>{p.endpoint.replace('https://', '')}</a>
+              <a class="repolink" href={p.endpoint + '/ready'}><Fragment set:html={breakableRepo(p.endpoint.replace('https://', ''))} /></a>
               <p class="note">For <a href={p.for.href}>{p.for.label}</a></p>
               <div class="cmd"><CopyBlock command={p.example} /></div>
             </li>
@@ -202,7 +203,7 @@ const tierLabel = (t: number) => (t === 0 ? 'Tier 0 · beachhead' : `Tier ${t}`)
                   <div class="cmd">
                     <CopyBlock command={`nuthatch init --from ${n.data.repo}`} size="md" />
                     <a class="repolink" href={n.data.repo} rel="noopener">
-                      {n.data.repo.replace('https://github.com/', '')} ↗
+                      <Fragment set:html={breakableRepo(n.data.repo.replace('https://github.com/', ''))} /> ↗
                     </a>
                   </div>
                 ) : n.data.command ? (

@@ -13,6 +13,19 @@ test('showcase assets resolve from /showcase as well as /showcase/', async () =>
   assert.match(await file('app.js'), /fetch\("\/showcase\/configs\//);
 });
 
+test('the MCP command gets break points after / . - and its text stays exact', async () => {
+  const js = await file('app.js');
+  const body = js.match(/function breakable\(text\) \{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(body, 'breakable() exists');
+  const wbr = Symbol('wbr');
+  const fn = new Function('document', `return function breakable(text) {${body}\n}`)({ createElement: () => wbr });
+  const cmd = 'claude mcp add --transport http sablier-xdc https://nests.nuthatch-indexer.com/sablier/mcp';
+  const parts = fn(cmd);
+  assert.equal(parts.filter((p) => p !== wbr).join(''), cmd);
+  for (let i = 0; i < parts.length; i++) if (parts[i] === wbr) assert.match(parts[i - 1], /[/.-]$/);
+  assert.match(js, /\$\("#mcp-cmd"\)\.replaceChildren\(\.\.\.breakable\(/);
+});
+
 // the page boots on load; a DOM that never answers is enough to reach its helpers
 async function load() {
   const node = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => '' : node), apply: () => node, set: () => true });
@@ -23,6 +36,15 @@ async function load() {
   vm.runInContext(await file('app.js'), context);
   return context;
 }
+
+test('the MCP command wraps between tokens on phones without enabling mid-word breaks', async () => {
+  const css = await file('style.css');
+  const phone = css.match(/@media\(max-width:540px\)\{([^}]*)\}/)?.[1];
+  assert.match(phone, /\.codebox pre\{[^}]*white-space:pre-wrap/);
+  assert.match(phone, /\.codebox pre\{[^}]*overflow-wrap:normal/);
+  assert.doesNotMatch(phone, /overflow-wrap:(break-word|anywhere)|word-break:(break-all|break-word)/);
+  assert.match(css, /\.codebox pre\{word-break:normal\}/);
+});
 
 test('only columns wider than 64 bits are read through *_dec', async () => {
   const columns = [

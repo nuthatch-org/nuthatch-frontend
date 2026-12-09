@@ -175,6 +175,10 @@ function renderTable(tbl, cols, rows, fmt = {}) {
 }
 
 // ---- sections
+// Text nodes with <wbr> after "/", "-" and "." so a phone wraps there; <wbr> adds no characters, so textContent (what Copy reads) is unchanged.
+function breakable(text) {
+  return text.split(/(?<=[/.-])/).flatMap((part, i) => (i ? [document.createElement("wbr"), part] : [part]));
+}
 function renderAgent(cfg) {
   const url = absBase + "/mcp", name = nestName;
   const cmds = {
@@ -188,7 +192,7 @@ function renderAgent(cfg) {
     codex: "Streamable HTTP MCP servers need a recent Codex CLI. Restart Codex after saving.",
   };
   const show = (k) => {
-    $("#mcp-cmd").textContent = cmds[k];
+    $("#mcp-cmd").replaceChildren(...breakable(cmds[k]));
     $("#mcp-note").textContent = notes[k];
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === k)));
   };
