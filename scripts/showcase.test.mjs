@@ -119,3 +119,71 @@ for (const [name, reply] of [['empty', { tables: [] }], ['non-array', { tables: 
     assert.match($('#tagline').textContent, /no tables from \/tables/);
   });
 }
+
+test('the ask-it prompt list cannot grow wider than its card', async () => {
+  assert.match(await file('style.css'), /\.prompts\{[^}]*grid-template-columns:minmax\(0,1fr\)/);
+});
+
+// run the page's sql() against a nest that answers 429 to a burst
+async function rateLimited({ limitedFor, retryAfter }) {
+  const node = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => '' : node), apply: () => node, set: () => true });
+  const waits = [];
+  let inflight = 0, peak = 0, calls = 0;
+  const context = vm.createContext({
+    document: node, location: { search: '', href: 'https://x.test/showcase' }, localStorage: {}, matchMedia: () => ({}), URL, URLSearchParams, performance,
+    setTimeout: (go, ms) => { waits.push(ms); go(); },
+    fetch: async (url) => {
+      if (!url.includes('/sql?q=')) return { ok: false, status: 404, json: async () => ({}) }; // the page's own boot reads
+      calls++; inflight++; peak = Math.max(peak, inflight);
+      await new Promise(setImmediate);
+      inflight--;
+      const limited = calls <= limitedFor;
+      return { ok: !limited, status: limited ? 429 : 200, headers: { get: () => retryAfter ?? null }, json: async () => (limited ? {} : { rows: [] }) };
+    },
+  });
+  vm.runInContext(await file('app.js'), context);
+  return { sql: vm.runInContext('sql', context), waits, stats: () => ({ peak, calls }) };
+}
+
+test('a 429 from /sql is retried with backoff before it is shown', async () => {
+  const t = await rateLimited({ limitedFor: 2 });
+  assert.deepEqual((await t.sql('select 1')).rows, []);
+  assert.deepEqual(t.waits, [1000, 2000]);
+  const h = await rateLimited({ limitedFor: 1, retryAfter: '3' });
+  await h.sql('select 1');
+  assert.deepEqual(h.waits, [3000]);
+});
+
+test('a nest that keeps answering 429 ends in an honest message after 4 tries', async () => {
+  const t = await rateLimited({ limitedFor: 99 });
+  await assert.rejects(t.sql('select 1'), /busy/);
+  assert.equal(t.stats().calls, 4);
+});
+
+test('a burst of queries runs at most two at a time', async () => {
+  const t = await rateLimited({ limitedFor: 0 });
+  await Promise.all(Array.from({ length: 10 }, () => t.sql('select 1')));
+  assert.deepEqual(t.stats(), { peak: 2, calls: 10 });
+});
+
+test('a kept answer is served from sessionStorage for a minute, an unkept one is not', async () => {
+  const store = new Map();
+  const node = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => '' : node), apply: () => node, set: () => true });
+  let calls = 0;
+  const context = vm.createContext({
+    document: node, location: { search: '', href: 'https://x.test/showcase' }, localStorage: {}, matchMedia: () => ({}), URL, URLSearchParams, performance,
+    sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    fetch: async (url) => {
+      if (!url.includes('/sql?q=')) return { ok: false, status: 404, json: async () => ({}) };
+      calls++;
+      return { ok: true, status: 200, json: async () => ({ rows: [{ n: calls }] }) };
+    },
+  });
+  vm.runInContext(await file('app.js'), context);
+  const sql = vm.runInContext('sql', context);
+  assert.equal((await sql('select 1', { keep: true })).rows[0].n, 1);
+  assert.equal((await sql('select 1', { keep: true })).rows[0].n, 1);
+  assert.equal(calls, 1);
+  await sql('select 1');
+  assert.equal(calls, 2);
+});

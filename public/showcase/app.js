@@ -30,13 +30,43 @@ $("#theme").onclick = () => {
 $("#raw-link").href = base + "/nest";
 
 // ---- nest access
-async function sql(text) {
+// The page fires about ten queries on load and the nest rate-limits a burst, so run at most two at once and
+// retry a 429 (Retry-After, else 1s, 2s, 4s) before showing an error.
+const SQL_SLOTS = 2, SQL_RETRIES = 3;
+let sqlBusy = 0;
+const sqlWaiting = [];
+const sqlSlot = async () => {
+  if (sqlBusy >= SQL_SLOTS) await new Promise((go) => sqlWaiting.push(go));
+  else sqlBusy++;
+};
+const sqlFree = () => { const next = sqlWaiting.shift(); if (next) next(); else sqlBusy--; };
+// {keep: true} also remembers the answer in this tab for a minute, so reloading does not spend the nest's
+// request budget again on numbers that have not moved.
+async function sql(text, { keep = false } = {}) {
   const t0 = performance.now();
-  const r = await fetch(base + "/sql?q=" + encodeURIComponent(text));
-  const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(body.error || (r.status === 429 ? "Rate limited. Wait a few seconds." : "HTTP " + r.status));
-  body.ms = Math.round(performance.now() - t0);
-  return body;
+  const key = "showcase:" + base + ":" + text;
+  if (keep) {
+    try {
+      const hit = JSON.parse(sessionStorage.getItem(key));
+      if (hit && Date.now() - hit.at < 60000) return Object.assign(hit.body, { ms: 0 });
+    } catch {}
+  }
+  await sqlSlot();
+  try {
+    for (let attempt = 0; ; attempt++) {
+      const r = await fetch(base + "/sql?q=" + encodeURIComponent(text));
+      if (r.status === 429 && attempt < SQL_RETRIES) {
+        const hinted = Number(r.headers && r.headers.get && r.headers.get("retry-after"));
+        await new Promise((go) => setTimeout(go, Math.min(10, hinted > 0 ? hinted : 2 ** attempt) * 1000));
+        continue;
+      }
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(body.error || (r.status === 429 ? "The nest is busy. Wait a few seconds and reload." : "HTTP " + r.status));
+      body.ms = Math.round(performance.now() - t0);
+      if (keep) try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), body })); } catch {}
+      return body;
+    }
+  } finally { sqlFree(); }
 }
 const getJSON = async (p) => {
   const r = await fetch(base + p);
@@ -236,7 +266,7 @@ async function renderTables(tables) {
   const parts = tables.map((t) => `SELECT '${t.table}' AS t, count(*) AS n, min(block_number) AS a, max(block_number) AS b FROM ${qi(t.table)}`);
   // 25 tables a statement: one UNION over a 200-table nest is over the proxy's URL limit
   const res = { rows: [] };
-  for (let i = 0; i < parts.length; i += 25) res.rows.push(...(await sql(parts.slice(i, i + 25).join(" UNION ALL "))).rows);
+  for (let i = 0; i < parts.length; i += 25) res.rows.push(...(await sql(parts.slice(i, i + 25).join(" UNION ALL "), { keep: true })).rows);
   const by = Object.fromEntries(res.rows.map((r) => [r.t, r]));
   const rows = tables.map((t) => Object.assign({ table: t.table, event: t.event }, by[t.table] || {}));
   renderTable($("#tables"), ["table", "event", "n", "a", "b"], rows, {
@@ -254,12 +284,12 @@ async function renderCharts(ev) {
     $("#chart-top").textContent = "";
     return;
   }
-  const act = await sql(`SELECT date_trunc('hour', to_timestamp(block_timestamp)) AS t, count(*) AS n FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY 1`);
+  const act = await sql(`SELECT date_trunc('hour', to_timestamp(block_timestamp)) AS t, count(*) AS n FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY 1`, { keep: true });
   $("#activity-sub").textContent = `${ev.table} events per hour (UTC)`;
   barChart($("#chart-activity"), act.rows.map((r) => ({ t: r.t.replace("T", " ").replace(":00:00Z", ":00 UTC"), x: r.t.slice(11, 13) + "h", v: Number(r.n) })), "Events per hour");
   if (!ev.from) { $("#chart-top").textContent = "No address column in this table."; return; }
   const dec = ev.amount ? numCol(ev.userCols, ev.amount) : null;
-  const top = await sql(`SELECT ${qi(ev.from)} AS a, count(*) AS n${dec ? `, sum(${dec}) AS v` : ""} FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY ${dec ? "v" : "n"} DESC LIMIT 8`);
+  const top = await sql(`SELECT ${qi(ev.from)} AS a, count(*) AS n${dec ? `, sum(${dec}) AS v` : ""} FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY ${dec ? "v" : "n"} DESC LIMIT 8`, { keep: true });
   $("#top-sub").textContent = dec ? `by total ${ev.symbol || "amount"} sent` : "by number of events";
   hbars($("#chart-top"), top.rows.map((r) => {
     const zero = /^0x0+$/.test(r.a);
