@@ -8,7 +8,7 @@
     "dev": "astro dev",
     "build": "npm run lint:docs && node scripts/check-llms-version.mjs && node scripts/generate-sitemap.mjs && astro build && node scripts/keep-flags.mjs && node scripts/check-markdown-twins.mjs && node scripts/stamp-build.mjs",
     "preview": "astro preview",
-    "test": "node --experimental-strip-types --test src/lib/github-repo-url.test.ts src/lib/breakable-repo.test.ts scripts/nest-ready-alert.test.mjs scripts/nest-alert-heartbeat.test.mjs scripts/keep-flags.test.mjs scripts/showcase.test.mjs scripts/transcript.test.mjs",
+    "test": "node --experimental-strip-types --test src/lib/github-repo-url.test.ts src/lib/breakable-repo.test.ts scripts/nest-ready-alert.test.mjs scripts/nest-alert-heartbeat.test.mjs scripts/keep-flags.test.mjs scripts/showcase.test.mjs scripts/transcript.test.mjs scripts/builder-stale-result.test.mjs",
     "check": "astro check",
     "lint:docs": "node scripts/lint-docs.mjs",
     "check:deployed": "node scripts/deploy-drift.mjs"
