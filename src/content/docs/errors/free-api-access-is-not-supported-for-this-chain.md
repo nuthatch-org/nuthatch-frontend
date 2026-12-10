@@ -69,3 +69,7 @@ own node or a provider plan. The example's README lists what it does not answer:
 contract code gets `NUTHATCH_UNSUPPORTED` for `txlist` from the block it had code (on Gnosis it is
 traced with `trace_filter` instead, where the endpoint serves it), and an incoming
 transaction that moves no value is not listed. Answers are exact or refused, never short.
+
+## Run this on your own contracts
+
+[Install nuthatch](/docs/start/install/), then follow the [Quickstart](/docs/start/quickstart/) with your own contract address and RPC endpoint: `nuthatch init` and `nuthatch dev` read its history once and keep it locally, so your app queries a local copy instead of `eth_getLogs`.
