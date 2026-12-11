@@ -68,12 +68,17 @@ seconds. Without the flag `dev` backfills from the contract's deployment block. 
 ### Bring your own RPC for real backfills
 
 The endpoints a new nest is given are for this try-out. On the bundled mainnet pair, `nuthatch doctor`
-reports `eth_getLogs` windows of 160 blocks (Tenderly) and 80 (mevblocker), and both are rate-limited.
+recommends `--window` 160 (Tenderly) and 80 (mevblocker), and both are rate-limited. Those two numbers are
+recommendations, not measured windows: doctor halves what it measures, so its line reads
+`up to 320 blocks (recommend --window 160)` for Tenderly and `up to 160 (recommend --window 80)` for mevblocker.
 A 300-block window of USDC went over Tenderly's 20,000-log cap, so the same `--backfill 300` that
 finishes for WETH can stall on a busier contract.
 
-Use your own node or a paid endpoint. `NUTHATCH_RPC` replaces the bundled pool. The first `dev` command keeps the
-recent window. The second backfills from the deployment block:
+Use your own node or a paid endpoint. `NUTHATCH_RPC` replaces the bundled pool. Run `nuthatch stop` first if the
+nest is still running, then pick one of the two `dev` commands below. On a nest with no data, the first indexes
+the last 300 blocks and the second backfills from the deployment block. A nest that already has data, including
+the one from this page, resumes where it stopped under either. To backfill that one from deployment, stop it and
+remove `nuthatch.redb` and `segments` (this deletes its indexed data) before the second:
 
 ```sh
 export NUTHATCH_RPC=https://your-endpoint.example
@@ -138,7 +143,9 @@ appears in that range - start from `/balances` if you want an address that defin
   its Transfers, no archive node. The shipped views expect `from`, `to` and `value`, so on WETH's
   `src`, `dst` and `wad` you rename the columns first. See [Recipes](/docs/build/recipes/).
 - **An admin UI and metrics** at `/_admin/` and `/metrics`. The admin UI needs a token: `dev` makes
-  one in `.admin-token` and prints the URL with it in the startup log.
+  one in `.admin-token` and logs `admin token in ./.admin-token`. The URL with the token in it is printed
+  only when the output is a terminal, never to a log file or a detached run, so open `/_admin/?token=` with the
+  contents of that file.
 - **An MCP server** so an agent can drive it offline. See [MCP](/docs/ai/mcp/).
 
 > **Under two minutes.** That's the whole demo - install, `init`, `dev`, query. Everything after this
