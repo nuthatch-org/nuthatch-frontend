@@ -237,6 +237,7 @@ kbd {
 /* A table scrolls in its own box, so its code should widen the column rather than break. */
 :is(td, th) > code { overflow-wrap: normal; }
 h1, h2, h3 { overflow-wrap: break-word; }
+.nw { white-space: nowrap; }
 
 /* Copy buttons stay small to the eye but take a 44px tap. */
 .copyblock-btn { position: relative; }
@@ -265,6 +266,9 @@ h1, h2, h3 { overflow-wrap: break-word; }
   background: var(--bg-code) !important;
   scrollbar-width: thin;
 }
+.astro-code { white-space: pre-wrap; }
+/* 0.625rem fits a 42-character address across a phone. */
+@media (max-width: 540px) { .astro-code, .prose .astro-code { font-size: 0.625rem; padding-inline: 0.7rem; } }
 .astro-code, .astro-code span { color: var(--shiki-dark); }
 :root[data-theme='light'] .astro-code,
 :root[data-theme='light'] .astro-code span { color: var(--shiki-light); }

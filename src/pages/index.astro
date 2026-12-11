@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import CopyBlock from '../components/CopyBlock.astro';
 import Terminal from '../components/Terminal.astro';
+import { run } from '../data/transcript';
 
 const GH = 'https://github.com/nuthatch-org/nuthatch';
 
@@ -22,7 +23,7 @@ const rows: { p: string; c: string[] }[] = [
     <div class="scan" aria-hidden="true"></div>
     <div class="wrap hero-inner">
       <div class="hero-copy">
-      <p class="hero-eyebrow rise rise-1"><span class="tag">v5.22.0 · MIT OR Apache-2.0</span></p>
+      <p class="hero-eyebrow rise rise-1"><span class="tag">v5.25.4 · MIT OR Apache-2.0</span></p>
       <h1 class="rise rise-1">Be your own indexer.</h1>
       <p class="hero-sub narrow rise rise-2">
         Turn an EVM contract's history into a local SQL database. One Rust binary, no Postgres,
@@ -80,10 +81,10 @@ const rows: { p: string; c: string[] }[] = [
       <p class="section-label">A real run</p>
       <Terminal />
       <p class="demo-caption">
-        A real run of 5.21.0, with the log trimmed to the lines that matter. <code>init</code> resolves the ABI and scaffolds the
-        project; <code>dev</code> follows the tip, seals finalized ranges to Parquet, and serves it.
-        <code>--backfill 300</code> starts 300 blocks behind the tip, so there are rows within
-        seconds; without it <code>dev</code> backfills from deployment, which for a contract with a
+        A real run of {run.version}, with some log lines left out. <code>init</code> resolves the ABI and scaffolds the
+        project; <code>dev</code> follows the tip, seals finalized ranges to Parquet, and serves it. <code>--detach</code>
+        runs it in the background and <code>--wait-rows</code> returns once the first rows are in, so
+        <code>sql</code> has something to count ({run.rows} transfers here, from the {run.backfill} blocks <code>--backfill {run.backfill}</code> starts behind the tip). Without the backfill flag <code>dev</code> backfills from deployment, which for a contract with a
         long history wants your own archive-capable RPC.
       </p>
     </div>
@@ -228,7 +229,7 @@ const rows: { p: string; c: string[] }[] = [
             {rows.map((r) => (
               <tr>
                 <th scope="row" class="ct-feature">{r.p}</th>
-                {r.c.map((cell, i) => <td class={i === r.c.length - 1 ? 'ct-us' : ''}>{cell}</td>)}
+                {r.c.map((cell, i) => <td class={i === r.c.length - 1 ? 'ct-us' : ''} data-label={cols[i]}>{cell}</td>)}
               </tr>
             ))}
           </tbody>
@@ -383,13 +384,16 @@ const rows: { p: string; c: string[] }[] = [
   .ct-us { background: var(--pale-blue-bg); }
   thead .ct-us { color: var(--accent-ink); font-weight: 600; }
   .compare-foot { margin-top: 1.2rem; font-size: 0.889rem; color: var(--text-muted); max-width: 72ch; }
-  /* Phones: the feature name becomes a label row, so all three products stay in view. */
+  /* Phones: each row stacks as a label line, then one line per product, so a cell is
+     never narrower than its longest word and nothing splits mid-word. */
   @media (max-width: 540px) {
-    .ctable tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+    .ctable thead { display: none; }
+    .ctable tr { display: block; border-bottom: 1px solid var(--border); }
     .ctable tbody tr:last-child { border-bottom: 0; }
-    .ctable th, .ctable td { padding: 0.6rem; border-bottom: 0; hyphens: auto; }
-    .ctable thead th:first-child { display: none; }
-    .ctable tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+    .ctable th, .ctable td { display: block; padding: 0.6rem 0.85rem; border-bottom: 0; }
+    .ctable tbody th { padding-bottom: 0.2rem; }
+    .ctable td { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.6rem; padding-top: 0.3rem; padding-bottom: 0.3rem; }
+    .ctable td::before { content: attr(data-label); font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); padding-top: 0.15rem; }
   }
 
   /* TEASER */

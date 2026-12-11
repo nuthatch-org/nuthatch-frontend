@@ -33,7 +33,7 @@ The people I want first are the ones with a real use for it. I will host their n
 
 It is for a team or a person with contracts on an EVM chain and a question about their data. If your current indexer is stuck, shut down or too expensive, that is the case I most want to see.
 
-You get `https://nuthatch-indexer.com/nests/<name>`, with SQL at `/sql` and an MCP endpoint at `/mcp`. There is no key and no account, and it is read-only, so anyone with the URL can read it. Five exist today: `arc-usdc` and `base-usdc`, plus [`gooddollar-xdc`](https://nuthatch-indexer.com/nests/gooddollar-xdc/), [`sablier-xdc`](https://nuthatch-indexer.com/nests/sablier-xdc/) and [`pharos-eth`](https://nuthatch-indexer.com/nests/pharos-eth/) for the three runs above. The GoodDollar one is still backfilling its history.
+You get `https://nuthatch-indexer.com/nests/<name>`, with SQL at `/sql` and an MCP endpoint at `/mcp`. There is no key and no account, and it is read-only, so anyone with the URL can read it. Five existed when this was written. Of those, [`sablier-xdc`](https://nuthatch-indexer.com/nests/sablier-xdc/) is still hosted. The `gooddollar-xdc` and `pharos-eth` demos are no longer hosted, and neither are `arc-usdc` and `base-usdc`.
 
 Each nest also gets a showcase page. It has five questions someone at your company would ask, and copy-paste prompts for an agent that queries your nest. Here is [the Sablier one](https://nuthatch-indexer.com/showcase/?nest=sablier-xdc).
 

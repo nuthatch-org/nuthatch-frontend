@@ -11,12 +11,14 @@ const el = (tag, props = {}, ...kids) => {
 const q = new URLSearchParams(location.search);
 // Same-origin only: a bare name (-> /nests/NAME) or a relative path starting with a single "/". Anything else
 // (absolute, protocol-relative, backslashes) falls back to the default nest.
-const rawNest = (q.get("nest") || "arc-usdc").replace(/\/+$/, "");
-const nestParam = /^[A-Za-z0-9._-]+$/.test(rawNest) || /^\/(?!\/)[A-Za-z0-9._\/-]*$/.test(rawNest) ? rawNest : "arc-usdc";
+const rawNest = (q.get("nest") || "sablier-xdc").replace(/\/+$/, "");
+const nestParam = /^[A-Za-z0-9._-]+$/.test(rawNest) || /^\/(?!\/)[A-Za-z0-9._\/-]*$/.test(rawNest) ? rawNest : "sablier-xdc";
 const base = nestParam.startsWith("/") ? nestParam : "/nests/" + nestParam;
 const nestName = base.split("/").pop();
 const absBase = new URL(base, location.href).href;
 const qi = (id) => '"' + id.replace(/"/g, '""') + '"';
+// only integers wider than 64 bits (word16/word32 storage) get a *_dec column
+const numCol = (cols, name) => qi(cols.some((c) => c.name === name && /^word/.test(c.storage)) ? name + "_dec" : name);
 
 // ---- theme
 const root = document.documentElement;
@@ -28,13 +30,43 @@ $("#theme").onclick = () => {
 $("#raw-link").href = base + "/nest";
 
 // ---- nest access
-async function sql(text) {
+// The page fires about ten queries on load and the nest rate-limits a burst, so run at most two at once and
+// retry a 429 (Retry-After, else 1s, 2s, 4s) before showing an error.
+const SQL_SLOTS = 2, SQL_RETRIES = 3;
+let sqlBusy = 0;
+const sqlWaiting = [];
+const sqlSlot = async () => {
+  if (sqlBusy >= SQL_SLOTS) await new Promise((go) => sqlWaiting.push(go));
+  else sqlBusy++;
+};
+const sqlFree = () => { const next = sqlWaiting.shift(); if (next) next(); else sqlBusy--; };
+// {keep: true} also remembers the answer in this tab for a minute, so reloading does not spend the nest's
+// request budget again on numbers that have not moved.
+async function sql(text, { keep = false } = {}) {
   const t0 = performance.now();
-  const r = await fetch(base + "/sql?q=" + encodeURIComponent(text));
-  const body = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(body.error || (r.status === 429 ? "Rate limited. Wait a few seconds." : "HTTP " + r.status));
-  body.ms = Math.round(performance.now() - t0);
-  return body;
+  const key = "showcase:" + base + ":" + text;
+  if (keep) {
+    try {
+      const hit = JSON.parse(sessionStorage.getItem(key));
+      if (hit && Date.now() - hit.at < 60000) return Object.assign(hit.body, { ms: 0 });
+    } catch {}
+  }
+  await sqlSlot();
+  try {
+    for (let attempt = 0; ; attempt++) {
+      const r = await fetch(base + "/sql?q=" + encodeURIComponent(text));
+      if (r.status === 429 && attempt < SQL_RETRIES) {
+        const hinted = Number(r.headers && r.headers.get && r.headers.get("retry-after"));
+        await new Promise((go) => setTimeout(go, Math.min(10, hinted > 0 ? hinted : 2 ** attempt) * 1000));
+        continue;
+      }
+      const body = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(body.error || (r.status === 429 ? "The nest is busy. Wait a few seconds and reload." : "HTTP " + r.status));
+      body.ms = Math.round(performance.now() - t0);
+      if (keep) try { sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), body })); } catch {}
+      return body;
+    }
+  } finally { sqlFree(); }
 }
 const getJSON = async (p) => {
   const r = await fetch(base + p);
@@ -66,7 +98,7 @@ function ago(ts) {
 // ---- config: configs/<name>.json overrides what is inferred from /tables
 async function loadConfig() {
   try {
-    const r = await fetch("configs/" + encodeURIComponent(nestName) + ".json");
+    const r = await fetch("/showcase/configs/" + encodeURIComponent(nestName) + ".json");
     if (r.ok) return await r.json();
   } catch {}
   return {};
@@ -78,7 +110,8 @@ function infer(cfg, tables) {
   let t = explicit(ev.table) || tables.find((x) => /transfer/i.test(x.table)) || tables[0];
   const user = t.columns.filter((c) => c.sol_type !== "implicit");
   const addrs = user.filter((c) => c.sol_type === "address").map((c) => c.name);
-  const amt = user.find((c) => /^u?int/.test(c.sol_type) && !c.indexed);
+  // narrower integers are times, ticks and counters; scaling one printed cliffTime as 0.00
+  const amt = user.find((c) => /^u?int/.test(c.sol_type) && /^word/.test(c.storage) && !c.indexed);
   ev.table = t.table;
   ev.from = ev.from || addrs[0];
   ev.to = ev.to || addrs[1];
@@ -91,7 +124,7 @@ function infer(cfg, tables) {
 }
 
 function defaults(cfg, ev, tables) {
-  const T = qi(ev.table), amountDec = ev.amount && qi(ev.amount + "_dec");
+  const T = qi(ev.table), amountDec = ev.amount && numCol(ev.userCols, ev.amount);
   const out = Object.assign({}, cfg);
   out.title = cfg.title || nestName;
   out.tagline = cfg.tagline || "A live, queryable index of this nest's contracts.";
@@ -172,6 +205,10 @@ function renderTable(tbl, cols, rows, fmt = {}) {
 }
 
 // ---- sections
+// Text nodes with <wbr> after "/", "-" and "." so a phone wraps there; <wbr> adds no characters, so textContent (what Copy reads) is unchanged.
+function breakable(text) {
+  return text.split(/(?<=[/.-])/).flatMap((part, i) => (i ? [document.createElement("wbr"), part] : [part]));
+}
 function renderAgent(cfg) {
   const url = absBase + "/mcp", name = nestName;
   const cmds = {
@@ -185,7 +222,7 @@ function renderAgent(cfg) {
     codex: "Streamable HTTP MCP servers need a recent Codex CLI. Restart Codex after saving.",
   };
   const show = (k) => {
-    $("#mcp-cmd").textContent = cmds[k];
+    $("#mcp-cmd").replaceChildren(...breakable(cmds[k]));
     $("#mcp-note").textContent = notes[k];
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === k)));
   };
@@ -229,7 +266,7 @@ async function renderTables(tables) {
   const parts = tables.map((t) => `SELECT '${t.table}' AS t, count(*) AS n, min(block_number) AS a, max(block_number) AS b FROM ${qi(t.table)}`);
   // 25 tables a statement: one UNION over a 200-table nest is over the proxy's URL limit
   const res = { rows: [] };
-  for (let i = 0; i < parts.length; i += 25) res.rows.push(...(await sql(parts.slice(i, i + 25).join(" UNION ALL "))).rows);
+  for (let i = 0; i < parts.length; i += 25) res.rows.push(...(await sql(parts.slice(i, i + 25).join(" UNION ALL "), { keep: true })).rows);
   const by = Object.fromEntries(res.rows.map((r) => [r.t, r]));
   const rows = tables.map((t) => Object.assign({ table: t.table, event: t.event }, by[t.table] || {}));
   renderTable($("#tables"), ["table", "event", "n", "a", "b"], rows, {
@@ -247,18 +284,20 @@ async function renderCharts(ev) {
     $("#chart-top").textContent = "";
     return;
   }
-  const act = await sql(`SELECT date_trunc('hour', to_timestamp(block_timestamp)) AS t, count(*) AS n FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY 1`);
+  const act = await sql(`SELECT date_trunc('hour', to_timestamp(block_timestamp)) AS t, count(*) AS n FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY 1`, { keep: true });
   $("#activity-sub").textContent = `${ev.table} events per hour (UTC)`;
   barChart($("#chart-activity"), act.rows.map((r) => ({ t: r.t.replace("T", " ").replace(":00:00Z", ":00 UTC"), x: r.t.slice(11, 13) + "h", v: Number(r.n) })), "Events per hour");
   if (!ev.from) { $("#chart-top").textContent = "No address column in this table."; return; }
-  const dec = ev.amount ? qi(ev.amount + "_dec") : null;
-  const top = await sql(`SELECT ${qi(ev.from)} AS a, count(*) AS n${dec ? `, sum(${dec}) AS v` : ""} FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY ${dec ? "v" : "n"} DESC LIMIT 8`);
+  const dec = ev.amount ? numCol(ev.userCols, ev.amount) : null;
+  const top = await sql(`SELECT ${qi(ev.from)} AS a, count(*) AS n${dec ? `, sum(${dec}) AS v` : ""} FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY ${dec ? "v" : "n"} DESC LIMIT 8`, { keep: true });
   $("#top-sub").textContent = dec ? `by total ${ev.symbol || "amount"} sent` : "by number of events";
   hbars($("#chart-top"), top.rows.map((r) => {
     const zero = /^0x0+$/.test(r.a);
-    const sum = BigInt(String(r.v).split(".")[0]);
-    const v = dec ? (ev.decimals >= 2 ? Number(sum / 10n ** BigInt(ev.decimals - 2)) / 100 : Number(sum) / 10 ** ev.decimals) : Number(r.n);
-    return { label: zero ? "mint (0x0)" : shortHex(r.a), full: r.a, v, text: dec ? fmtCompact(v) + " " + ev.symbol : fmtInt(v) };
+    // no sum is queried without an amount column, and a queried one can come back null
+    const sum = dec && r.v != null ? BigInt(String(r.v).split(".")[0]) : null;
+    const v = !dec ? Number(r.n) : sum == null ? 0 : ev.decimals >= 2 ? Number(sum / 10n ** BigInt(ev.decimals - 2)) / 100 : Number(sum) / 10 ** ev.decimals;
+    const text = !dec ? fmtInt(v) : sum == null ? "n/a" : fmtCompact(v) + " " + ev.symbol;
+    return { label: zero ? "mint (0x0)" : shortHex(r.a), full: r.a, v, text };
   }), "Top senders");
 }
 
@@ -266,7 +305,7 @@ async function renderEvents(ev) {
   const cols = ["block_number"].concat(ev.hasTs ? ["block_timestamp"] : []).concat(ev.userCols.map((c) => c.name), ["tx_hash"]);
   const sel = cols.map((c) => {
     const uc = ev.userCols.find((u) => u.name === c);
-    return uc && /^u?int/.test(uc.sol_type) ? qi(c + "_dec") + " AS " + qi(c) : qi(c);
+    return uc && /^u?int/.test(uc.sol_type) ? numCol(ev.userCols, c) + " AS " + qi(c) : qi(c);
   });
   const res = await sql(`SELECT ${sel.join(", ")} FROM ${qi(ev.table)} ORDER BY block_number DESC, log_index DESC LIMIT 15`);
   const fmt = { block_number: { num: true, fn: (v) => fmtInt(v) }, block_timestamp: { fn: (v) => ago(v) }, tx_hash: { fn: shortHex } };
@@ -307,6 +346,11 @@ function renderSqlBox(cfg) {
   try { tables = (await getJSON("/tables")).tables; } catch (e) {
     $("#title").textContent = "Cannot reach this nest";
     $("#tagline").textContent = e.message + ". Check the ?nest= parameter and that this page is served from the same origin as the nest.";
+    return;
+  }
+  if (!Array.isArray(tables) || !tables.length) {
+    $("#title").textContent = "No tables yet";
+    $("#tagline").textContent = "This nest reports no tables from /tables. It may still be starting; reload in a minute.";
     return;
   }
   const ev = infer(cfg0, tables), cfg = defaults(cfg0, ev, tables);

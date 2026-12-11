@@ -68,12 +68,13 @@ const tools: [string, string][] = [
         <li>
           <span class="cap">2 · init</span>
           <p>Point it at a contract. It resolves the ABI, makes one table per event, and writes the files an agent reads. This one took 5 seconds.</p>
+          <CopyBlock command="mkdir usdc-nest && cd usdc-nest" />
           <CopyBlock command={`nuthatch init ${USDC} --chain mainnet`} />
         </li>
         <li>
           <span class="cap">3 · run</span>
-          <p><code>--backfill 300</code> starts 300 blocks behind the tip, so there are rows within seconds. The API listens on <code>127.0.0.1:8288</code>.</p>
-          <CopyBlock command="nuthatch dev --backfill 300" />
+          <p><code>--detach</code> runs it in the background and <code>--wait-rows</code> returns once the first rows are in. <code>--backfill 300</code> starts 300 blocks behind the tip. The API listens on <code>127.0.0.1:8288</code>.</p>
+          <CopyBlock command="nuthatch dev --detach --wait-rows --backfill 300" />
         </li>
         <li>
           <span class="cap">4 · connect</span>

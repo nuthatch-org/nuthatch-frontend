@@ -1,0 +1,1 @@
+* * * * * root /usr/local/bin/nest-alert-heartbeat check 2>&1 | logger -t nest-alert-heartbeat

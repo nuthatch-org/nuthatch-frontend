@@ -47,44 +47,20 @@
       "destination": "https://bounties.89.167.109.4.sslip.io/:path*"
     },
     {
-      "source": "/nests/irmarket/:path*",
-      "destination": "https://irmarket.89.167.109.4.sslip.io/:path*"
+      "source": "/nests/maverick-v1-bsc/:path*",
+      "destination": "https://maverick-v1-bsc.89.167.109.4.sslip.io/:path*"
     },
     {
-      "source": "/nests/rotki-demo/:path*",
-      "destination": "https://rotki.nuthatch-indexer.com/:path*"
-    },
-    {
-      "source": "/nests/base-history/:path*",
-      "destination": "https://base-history.89.167.109.4.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/gnosis-history/:path*",
-      "destination": "https://gnosis-history.89.167.109.4.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/arc-usdc/:path*",
-      "destination": "https://arc-usdc.89.167.109.4.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/base-usdc/:path*",
-      "destination": "https://base-usdc.89.167.109.4.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/gooddollar-xdc/:path*",
-      "destination": "https://gooddollar-xdc.89.167.109.4.sslip.io/:path*"
+      "source": "/nests/ponsfamily-v3/:path*",
+      "destination": "https://ponsfamily-v3.89.167.109.4.sslip.io/:path*"
     },
     {
       "source": "/nests/sablier-xdc/:path*",
       "destination": "https://sablier-xdc.89.167.109.4.sslip.io/:path*"
     },
     {
-      "source": "/nests/pharos-eth/:path*",
-      "destination": "https://pharos-eth.89.167.109.4.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/beefy-hyperevm/:path*",
-      "destination": "https://beefy-hyperevm.89.167.109.4.sslip.io/:path*"
+      "source": "/nests/spendshield-aevum/:path*",
+      "destination": "https://spendshield-aevum.89.167.109.4.sslip.io/:path*"
     },
     {
       "source": "/nests/mpamm-monad/:path*",

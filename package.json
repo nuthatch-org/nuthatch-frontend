@@ -6,15 +6,17 @@
   "description": "Website for Nuthatch - the self-hosted, AI-native blockchain indexer.",
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run lint:docs && node scripts/check-llms-version.mjs && node scripts/generate-sitemap.mjs && astro build && node scripts/check-markdown-twins.mjs && node scripts/stamp-build.mjs",
+    "build": "npm run lint:docs && node scripts/check-llms-version.mjs && node scripts/generate-sitemap.mjs && astro build && node scripts/keep-flags.mjs && node scripts/check-markdown-twins.mjs && node scripts/stamp-build.mjs",
     "preview": "astro preview",
+    "test": "node --experimental-strip-types --test src/lib/github-repo-url.test.ts src/lib/breakable-repo.test.ts scripts/nest-ready-alert.test.mjs scripts/nest-alert-heartbeat.test.mjs scripts/keep-flags.test.mjs scripts/showcase.test.mjs scripts/transcript.test.mjs scripts/builder-stale-result.test.mjs",
     "check": "astro check",
     "lint:docs": "node scripts/lint-docs.mjs",
     "check:deployed": "node scripts/deploy-drift.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "astro": "^5.13.0"
+    "astro": "^5.13.0",
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

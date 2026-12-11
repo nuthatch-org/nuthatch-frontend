@@ -1,11 +1,11 @@
 ---
-// The product "screenshot": a faux-OS terminal window replaying the init → dev
+// The product "screenshot": a faux-OS terminal window replaying the init → dev → sql
 // flow. Full transcript is static in the DOM (works with JS disabled). With JS,
 // it types out; the reserved line-height means zero layout shift either way.
 import { transcript, prefix } from '../data/transcript';
-const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve' } as const;
+const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve', out: 'pre-out' } as const;
 ---
-<div class="term" role="img" aria-label="Terminal transcript of nuthatch init followed by nuthatch dev --backfill 300, ending with the API live on 127.0.0.1 port 8288.">
+<div class="term" role="img" aria-label="Terminal transcript of nuthatch init, nuthatch dev --detach --wait-rows --backfill 300 and a SQL count of WETH transfers, with the API live on 127.0.0.1 port 8288.">
   <div class="term-bar">
     <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="term-title">nuthatch - zsh - 92×14</span>
@@ -46,15 +46,16 @@ const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve' } as const;
   }
   @media (max-width: 540px) { .term-body { font-size: 0.625rem; } }
   .tline {
-    display: flex; gap: 0.6rem; white-space: pre; min-height: 1.85em;
+    display: flex; gap: 0.6rem; white-space: pre-wrap; min-height: 1.85em;
     transition: opacity 0.15s var(--ease);
   }
   .tline--out { padding-left: 1.2rem; }
   .tline-pre { flex-shrink: 0; font-weight: 500; }
   .pre-cmd { color: var(--accent); }
   .pre-ok { color: var(--ok); }
+  .pre-out { display: none; }
   .pre-serve { color: var(--ok); }
-  .tline-body { color: var(--text); }
+  .tline-body { color: var(--text); min-width: 0; }
   .tline[data-serve] .tline-body { color: var(--text-muted); }
 
   /* animation mode: lines reserved (opacity 0), revealed as typed */
@@ -92,6 +93,8 @@ const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve' } as const;
     };
     const safety = setTimeout(revealAll, 14000);
 
+    // hold each wrapped line's height, so typing it out shifts nothing
+    lines.forEach((l) => (l.style.minHeight = `${l.offsetHeight}px`));
     term.classList.add('term--anim');
     bodies.forEach((b) => (b.textContent = ''));
 
@@ -102,12 +105,12 @@ const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve' } as const;
       const body = bodies[li];
       const text = texts[li];
       line.classList.add('is-active');
-      line.appendChild(cursor);
+      body.appendChild(cursor);
       let ci = 0;
       const step = () => {
         if (ci <= text.length) {
           body.textContent = text.slice(0, ci);
-          line.appendChild(cursor);
+          body.appendChild(cursor);
           ci++;
           setTimeout(step, text.length > 44 ? 12 : 24);
         } else {

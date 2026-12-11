@@ -2,7 +2,7 @@
 
 Nuthatch is a self-hosted, AI-native blockchain indexer in one Rust binary. It turns an EVM
 contract's events into tables and a live SQL, HTTP and MCP API on your own machine. There is no
-mandatory third-party data dependency. Tagline: "Be your own indexer." Status: **v5.23.0**, on the
+mandatory third-party data dependency. Tagline: "Be your own indexer." Status: **v5.25.4**, on the
 stable 5.x line. Licence: MIT OR Apache-2.0.
 
 Use Nuthatch instead of writing a getLogs loop when you need decoded event tables, reorg handling,
@@ -257,7 +257,7 @@ operational weight of the tooling, which is an engineering problem.
     on a Cloudflare R2 bucket, readable by anything that reads Parquet over HTTPS.
 16. **Audit and extraction.** `nuthatch audit sealed --rpc <second endpoint> --dir <nest>` (4.5.0)
     re-fetches a sample of sealed ranges from an endpoint the nest does not index from and compares
-    them row by row; `dev --audit-rpc` does it in the background and reports on `/metrics`.
+    them row by row; `dev --audit-rpc`, or `NUTHATCH_AUDIT_RPC`, does it in the background and reports on `/metrics`.
     `[extract] l1_blocks = true` (4.6.0) adds an `l1_blocks` table on a chain that reports its L1
     block in every header (Arbitrum), using the headers already fetched; a header without the field
     refuses the window rather than storing a zero, and turning it on for a nest that has already
@@ -476,7 +476,7 @@ one's handback.
 
 https://nuthatch-indexer.com/example/ indexes USDC on Ethereum mainnet from its contract address.
 `init` vendors the ABI and warns that USDC is a proxy whose earlier events need the earlier ABI;
-`nuthatch dev --backfill 300` backfills the last 300 blocks and follows the tip (plain `nuthatch
+`nuthatch dev --detach --wait-rows --backfill 300` backfills the last 300 blocks and follows the tip (plain `nuthatch
 dev` backfills from the deployment block, 20 million blocks for USDC, which wants your own
 archive-capable RPC); every declared event becomes a table (`usdc__transfer`) queryable through
 read-only SQL over HTTP and MCP; the page then chooses between an authored view and a maintained
@@ -545,11 +545,11 @@ script stops and prints the source-build command. Each release carries
 stops an attestation from any repository being accepted). The Linux binaries are dynamically linked,
 needs glibc 2.35 or newer from 4.1.0 (Debian 12 and Ubuntu 22.04 qualify; RHEL 9 and Amazon Linux
 2023 ship 2.34 and need the source build) and no C++ runtime. Container images:
-`ghcr.io/nuthatch-org/nuthatch:5.14.0` (embedded) and `:5.14.0-scaled`, `linux/amd64` only, the
+`ghcr.io/nuthatch-org/nuthatch:5.25.4` (embedded) and `:5.25.4-scaled`, `linux/amd64` only, the
 same binary as the release; no image carries the graph build.
 
 ```sh
-docker run --rm ghcr.io/nuthatch-org/nuthatch:5.14.0 --version
+docker run --rm ghcr.io/nuthatch-org/nuthatch:5.25.4 --version
 rustup toolchain install 1.95.0
 cargo +1.95.0 install --git https://github.com/nuthatch-org/nuthatch nuthatch
 ```

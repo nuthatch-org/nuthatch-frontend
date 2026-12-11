@@ -2,7 +2,7 @@
 
 Nuthatch is a self-hosted, AI-native blockchain indexer in one Rust binary. It turns an EVM
 contract's events into tables and a live SQL, HTTP and MCP API on your own machine. Tagline:
-"Be your own indexer." Status: v5.23.0, on the stable 5.x line. Licence: MIT OR Apache-2.0.
+"Be your own indexer." Status: v5.25.4, on the stable 5.x line. Licence: MIT OR Apache-2.0.
 
 Use Nuthatch instead of writing a getLogs loop when you need decoded event tables, reorg handling,
 sealed history and one query surface. Choose it instead of Ponder when you want schema from the ABI
@@ -19,11 +19,10 @@ Start MCP authoring: `nuthatch mcp --authoring`.
 
 The MCP server also answers over HTTP at `/mcp`.
 
-Try it without installing anything: two live read-only nests, no key, rate-limited per address.
-Arc testnet USDC at https://nuthatch-indexer.com/nests/arc-usdc and Base USDC at https://nuthatch-indexer.com/nests/base-usdc.
-SQL: `curl -sG https://nuthatch-indexer.com/nests/base-usdc/sql --data-urlencode 'q=SELECT count(*) FROM usdc__transfer'`.
-MCP: `claude mcp add --transport http base-usdc https://nuthatch-indexer.com/nests/base-usdc/mcp`, or
-`claude mcp add --transport http arc-usdc https://nuthatch-indexer.com/nests/arc-usdc/mcp`.
+Try it without installing anything: a live read-only nest of Sablier on XDC, no key, rate-limited per address,
+at https://nuthatch-indexer.com/nests/sablier-xdc.
+SQL: `curl -sG https://nuthatch-indexer.com/nests/sablier-xdc/sql --data-urlencode 'q=SELECT count(*) FROM lockup_v2_0__create_lockup_linear_stream'`.
+MCP: `claude mcp add --transport http sablier-xdc https://nuthatch-indexer.com/nests/sablier-xdc/mcp`.
 
 Release history: https://nuthatch-indexer.com/changelog.md
 
@@ -126,7 +125,7 @@ https://nuthatch-indexer.com/llms-full.txt. Every command below was run against 
   mirror ends. A public mirror of nine datasets (Graph Protocol nests, defi-pulse-nest and the retired
   BetSwirl stopgap) is at https://nuthatch-indexer.com/mirror/.
 - Sealed-history audit (4.5.0): `nuthatch audit sealed --rpc <second endpoint>` re-fetches a sample
-  of sealed ranges and compares them row by row; `dev --audit-rpc` does it in the background.
+  of sealed ranges and compares them row by row; `dev --audit-rpc`, or `NUTHATCH_AUDIT_RPC`, does it in the background.
 - `[extract] l1_blocks = true` (4.6.0) adds an `l1_blocks` table on a chain that reports its L1
   block in every header (Arbitrum); a header without the field refuses the window rather than
   storing a zero. Turning it on for a nest that has already indexed is refused.
@@ -215,14 +214,16 @@ https://github.com/nuthatch-org/nuthatch/blob/main/docs/stopgap/betswirl-bnb.md)
 ```sh
 curl -fsSL https://nuthatch-indexer.com/install.sh | sh
 nuthatch --version
-nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --alias weth --chain mainnet
-nuthatch dev --backfill 300
+mkdir weth-nest && cd weth-nest
+nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth
+nuthatch dev --detach --wait-rows --backfill 300
+nuthatch sql "SELECT count(*) FROM weth__transfer"
 nuthatch sql 'SELECT dst, wad FROM weth__transfer ORDER BY block_number DESC LIMIT 5'
 curl 'http://127.0.0.1:8288/sql?q=SELECT+count(*)+FROM+weth__transfer'
 nuthatch mcp --print-config
 ```
 
-`--backfill 300` starts 300 blocks behind the tip so there are rows within seconds; without it
+`--detach` runs `dev` in the background and `--wait-rows` returns once the first rows are in; `sql` runs inside `weth-nest`; from another directory add `--dir weth-nest`. `--backfill 300` starts 300 blocks behind the tip; without it
 `dev` backfills from the deployment block, which for a long-lived contract wants your own
 archive-capable RPC. WETH names its transfer fields `src`, `dst` and `wad`; most ERC-20s use
 `from`, `to` and `value`, and `from` must be double-quoted in SQL. `nuthatch recipe add
@@ -232,7 +233,7 @@ and, from 4.12.0, Linux arm64 (glibc 2.35 or newer from 4.1.0; no C++ runtime), 
 `nuthatch-graph-<target>` sibling that serves GraphQL; `cargo +1.95.0 install --git
 https://github.com/nuthatch-org/nuthatch nuthatch` builds elsewhere, and the toolchain pin is
 required because `rust-toolchain.toml` does not apply to `cargo install`. Images:
-`ghcr.io/nuthatch-org/nuthatch:5.9.0` and `:5.9.0-scaled`, `linux/amd64` only. Every artifact
+`ghcr.io/nuthatch-org/nuthatch:5.25.4` and `:5.25.4-scaled`, `linux/amd64` only. Every artifact
 has a `.sha256` and a GitHub build-provenance attestation (`gh attestation verify <tarball> --repo
 nuthatch-org/nuthatch`).
 
@@ -269,7 +270,7 @@ links below point at; [docs.md](https://nuthatch-indexer.com/docs.md) lists them
 - [Scaled mode](https://nuthatch-indexer.com/docs/operate/scaled.md): the fleet.
 - getLogs errors, one page each, quoted as providers send them: [query returned more than 10000 results](https://nuthatch-indexer.com/docs/errors/query-returned-more-than-10000-results.md), [Log response size exceeded](https://nuthatch-indexer.com/docs/errors/log-response-size-exceeded.md), [exceed maximum block range](https://nuthatch-indexer.com/docs/errors/exceed-maximum-block-range.md), [query timeout exceeded](https://nuthatch-indexer.com/docs/errors/query-timeout-exceeded.md), [limit exceeded on BNB Chain](https://nuthatch-indexer.com/docs/errors/bnb-chain-limit-exceeded.md), [Free API access is not supported for this chain](https://nuthatch-indexer.com/docs/errors/free-api-access-is-not-supported-for-this-chain.md).
 - [Agent-grade MCP](https://nuthatch-indexer.com/docs/ai/mcp.md), [llms.txt in a nest](https://nuthatch-indexer.com/docs/ai/llms-txt.md), [the builder skill](https://nuthatch-indexer.com/docs/ai/builder-skill.md).
-- [The book](https://nuthatch-indexer.com/docs/book.md): why the machine is shaped as it is, read against 5.9.0.
+- [The book](https://nuthatch-indexer.com/docs/book.md): why the machine is shaped as it is; it describes Nuthatch 5.25.4.
 - [Architecture](https://nuthatch-indexer.com/docs/contributing/architecture.md) and [RFCs](https://nuthatch-indexer.com/docs/contributing/rfcs.md).
 
 ## Links
@@ -279,6 +280,7 @@ links below point at; [docs.md](https://nuthatch-indexer.com/docs.md) lists them
 - Public mirror: https://nuthatch-indexer.com/mirror/
 - Who runs it: https://nuthatch-indexer.com/stories/
 - Roadmap: https://nuthatch-indexer.com/roadmap/
+- Burrmill, the SQL engine inside Nuthatch: https://nuthatch-indexer.com/burrmill/
 - Nuthatch and The Graph: https://nuthatch-indexer.com/the-graph/
 - Compared with Ponder, rindexer, Envio and The Graph: https://nuthatch-indexer.com/compare/
 - Moving a subgraph to a nest: https://nuthatch-indexer.com/migrate/

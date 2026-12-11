@@ -12,6 +12,7 @@
   <url><loc>https://nuthatch-indexer.com/blog/handing-over-a-synced-subgraph-with-waxwing</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/hosted-nests-are-open</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/index-uniswap-v3-with-nuthatch</loc></url>
+  <url><loc>https://nuthatch-indexer.com/blog/indexing-ethereum-history-from-xatu</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/keeping-duckdb</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/monad-support-and-the-perpl-nest</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/no-subgraph-no-problem</loc></url>
@@ -22,6 +23,7 @@
   <url><loc>https://nuthatch-indexer.com/blog/nuthatch-data-service-on-graph-horizon</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/on-datafusions-list</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/one-engine</loc></url>
+  <url><loc>https://nuthatch-indexer.com/blog/our-focus-for-the-rest-of-2026</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/replacing-duckdb-after-all</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/robinhood-chain-uniswap-v4-without-studio</loc></url>
   <url><loc>https://nuthatch-indexer.com/blog/running-rotki-on-my-own-indexer</loc></url>
@@ -118,8 +120,6 @@
   <url><loc>https://nuthatch-indexer.com/nests/arc-usdc</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/arcaidia</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/aztec-staking</loc></url>
-  <url><loc>https://nuthatch-indexer.com/nests/base-history</loc></url>
-  <url><loc>https://nuthatch-indexer.com/nests/base-usdc</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/betswirl-bnb</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/bounty-nest</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/compound</loc></url>
@@ -137,7 +137,6 @@
   <url><loc>https://nuthatch-indexer.com/nests/eurc</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/forsage-bsc</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/gmx</loc></url>
-  <url><loc>https://nuthatch-indexer.com/nests/gnosis-history</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/graph-allocations</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/graph-gns</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/graph-network</loc></url>
@@ -147,13 +146,14 @@
   <url><loc>https://nuthatch-indexer.com/nests/hackathon</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/horizon</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/hosted/ethereum-address-history</loc></url>
-  <url><loc>https://nuthatch-indexer.com/nests/irmarket</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/lido</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/liquidations</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/livepeer</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/machinex-peaq</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/makerdao</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/makerdao-dai</loc></url>
+  <url><loc>https://nuthatch-indexer.com/nests/maverick-v1-bsc</loc></url>
+  <url><loc>https://nuthatch-indexer.com/nests/mpamm-monad</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/omen-gnosis</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/openloom-bsc</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/opolis</loc></url>
@@ -164,12 +164,14 @@
   <url><loc>https://nuthatch-indexer.com/nests/perpl</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/poa</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/polymarket</loc></url>
+  <url><loc>https://nuthatch-indexer.com/nests/ponsfamily-v3</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/pwnpot</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/qos-reo</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/request-payments</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/rewards-eligibility-oracle</loc></url>
-  <url><loc>https://nuthatch-indexer.com/nests/rotki-demo</loc></url>
+  <url><loc>https://nuthatch-indexer.com/nests/sablier-xdc</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/seaport</loc></url>
+  <url><loc>https://nuthatch-indexer.com/nests/spendshield-aevum</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/spookyswap</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/squadswap-wow-v2-bsc</loc></url>
   <url><loc>https://nuthatch-indexer.com/nests/subgraph-availability-oracle</loc></url>
@@ -186,6 +188,7 @@
   <url><loc>https://nuthatch-indexer.com/platform</loc></url>
   <url><loc>https://nuthatch-indexer.com/play/</loc></url>
   <url><loc>https://nuthatch-indexer.com/play/build/</loc></url>
+  <url><loc>https://nuthatch-indexer.com/privacy</loc></url>
   <url><loc>https://nuthatch-indexer.com/roadmap</loc></url>
   <url><loc>https://nuthatch-indexer.com/rotki</loc></url>
   <url><loc>https://nuthatch-indexer.com/stories</loc></url>

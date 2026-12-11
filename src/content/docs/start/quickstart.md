@@ -2,7 +2,7 @@
 title: Quickstart
 description: From a contract address to a live, queryable indexer in under two minutes.
 order: 1
-checked: 5.22.0 (2026-11-17)
+checked: 5.25.4 (2026-12-05)
 ---
 
 This is the golden path: from a bare contract address to a decoded, tip-following, queryable API - on
@@ -12,11 +12,15 @@ your own machine, with no external data service.
 
 ```sh
 curl -fsSL https://nuthatch-indexer.com/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
+
+The installer puts `nuthatch` in `~/.local/bin`, which a stock shell often does not have on its `PATH`. The `export` fixes the current terminal only; add the same line to `~/.bashrc` or `~/.zshrc` so a new terminal finds `nuthatch` too.
 
 Or build it with cargo, which needs the pinned toolchain - `rust-toolchain.toml` does **not** apply
 to `cargo install --git`, so without `+1.95.0` you hit a `dbsp` compiler ICE on rustc 1.97 and get
-nothing:
+nothing. It also needs `make` and a C compiler (`sudo apt install build-essential` on Debian and Ubuntu,
+`xcode-select --install` on macOS), which a minimal container lacks and the installer does not need:
 
 ```sh
 rustup toolchain install 1.95.0
@@ -33,7 +37,7 @@ no API key required for a verified contract.
 
 ```sh
 mkdir weth-nest && cd weth-nest
-nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --alias weth --chain mainnet
+nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth
 ```
 
 You now have a nest directory: `nuthatch.toml`, `abis/`, `schema.json`, `semantic.toml`, `views/`,
@@ -54,10 +58,10 @@ WETH is a plain contract with no proxy, so `init` has nothing to warn about and 
 process. It ends by printing `API live on http://127.0.0.1:8288`; try `GET /` and `/metrics` there.
 
 ```sh
-nuthatch dev --backfill 300
+nuthatch dev --detach --wait-rows --backfill 300
 ```
 
-`--backfill 300` starts 300 blocks behind the tip, about an hour of mainnet, so there are rows within
+`--detach` runs it in the background and `--wait-rows` returns once the first rows are in, so the next command has something to read. `--backfill 300` starts 300 blocks behind the tip, about an hour of mainnet, so there are rows within
 seconds. Without the flag `dev` backfills from the contract's deployment block. For WETH that is millions of blocks, a long backfill on free public endpoints and a job for your own RPC. When a from-deployment backfill is long, `init` prints a
 `nuthatch dev --backfill N` line under its `next:` hint and `dev` logs the span at cold start.
 
@@ -68,15 +72,20 @@ reports `eth_getLogs` windows of 160 blocks (Tenderly) and 80 (mevblocker), and 
 A 300-block window of USDC went over Tenderly's 20,000-log cap, so the same `--backfill 300` that
 finishes for WETH can stall on a busier contract.
 
-Use your own node or a paid endpoint. `--rpc` replaces the bundled pool. The first command keeps the
+Use your own node or a paid endpoint. `NUTHATCH_RPC` replaces the bundled pool. The first `dev` command keeps the
 recent window. The second backfills from the deployment block:
 
 ```sh
-nuthatch dev --backfill 300 --rpc https://your-endpoint.example
-nuthatch dev --rpc https://your-endpoint.example
+export NUTHATCH_RPC=https://your-endpoint.example
+nuthatch dev --backfill 300
+nuthatch dev
 ```
 
-The same URL can live in `nuthatch.toml` as `rpc_urls` instead of `--rpc`.
+From 5.24.2 both `init` and `dev` read `NUTHATCH_RPC`, so the URL stays out of argv, `ps` and shell
+history. `--rpc https://your-endpoint.example` does the same job as an explicit flag, but it puts the
+URL on the command line.
+
+The same URL can live in `nuthatch.toml` as `rpc_urls` instead.
 
 `--backfill` only chooses where a first run starts. Since 5.21.0, on a nest that has already indexed
 blocks, `dev` says the flag does not apply, resumes from its last block, and names what to remove to
@@ -90,15 +99,18 @@ it costs more traffic.
 > zero setup, and they are fine for trying it out or following a low-traffic contract. They are shared
 > and rate-limited, and under load they often return *nothing* rather than an error - so a deep backfill
 > will crawl or stall. For anything you care about, point at your own node or a paid provider with
-> `--rpc`. See [free public RPCs](/docs/operate/troubleshooting/#free-public-rpcs-stalls-and-empty-results).
+> `NUTHATCH_RPC` (or `--rpc`). See [free public RPCs](/docs/operate/troubleshooting/#free-public-rpcs-stalls-and-empty-results).
 
 ## 4. Query it
 
 Point-read an entity, run analytical SQL over the hot tip ∪ sealed history, or read a derived view.
 
 ```sh
+nuthatch sql "SELECT count(*) FROM weth__transfer"
 nuthatch sql 'SELECT dst, wad FROM weth__transfer ORDER BY block_number DESC LIMIT 5'
 ```
+
+`sql` runs inside `weth-nest`, the nest you created in step 2. From another terminal or directory, add `--dir weth-nest` (or `cd weth-nest` first).
 
 WETH names its `Transfer` fields `src`, `dst` and `wad`, and every decoded column keeps its ABI name.
 Most ERC-20s name them `from`, `to` and `value`; `from` is a SQL reserved word, so double-quote it
@@ -159,11 +171,13 @@ They are **not** fine for real work, and it's better to hear that here than at 3
 Use your own endpoint for anything you care about - your own node, or a paid provider:
 
 ```sh
-nuthatch init 0xADDR --chain arbitrum-one --rpc https://your-endpoint.example/arbitrum
-nuthatch dev --rpc https://your-endpoint.example/arbitrum
+export NUTHATCH_RPC=https://your-endpoint.example/arbitrum   # read by init and dev from 5.24.2
+nuthatch init 0xADDR --chain arbitrum-one
+nuthatch dev
 ```
 
-Instead of `--rpc` on `dev`, you can set `rpc_urls` in `nuthatch.toml`. `--rpc` is repeatable and
+The explicit flag still works, and puts the URL in `ps` and shell history:
+`nuthatch dev --rpc https://your-endpoint.example/arbitrum`. Instead of the environment variable, you can set `rpc_urls` in `nuthatch.toml`. `--rpc` is repeatable and
 nuthatch round-robins across the pool with per-endpoint health tracking, so listing two or three gets you failover as well as throughput. To keep a paid key behind the free
 endpoints instead, give it to `dev --rpc-fallback`: it is asked only while every other endpoint is
 failing, so it bills only for what they could not answer. Every endpoint in a pool must be on the

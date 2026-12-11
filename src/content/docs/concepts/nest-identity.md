@@ -2,7 +2,7 @@
 title: "Nest identity & reuse"
 description: "How immutable nest versions, mounts, dataset adoption, and shared segments avoid needless re-indexing."
 order: 5
-checked: 5.22.0 (2026-11-17)
+checked: 5.25.4 (2026-12-05)
 ---
 
 A content-addressed nest is deliberately unforgiving: change its authored inputs and it becomes a

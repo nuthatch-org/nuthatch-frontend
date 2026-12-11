@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { repoSchema } from './lib/github-repo-url.ts';
 
 // Documentation lives as Markdown under src/content/docs/<group>/<page>.md. The directory is the
 // sidebar group (see DocsLayout); `order` places the page within it. Static, Shiki-highlighted, no
@@ -56,7 +57,7 @@ const nests = defineCollection({
     summary: z.string(),
     events: z.string(),
     command: z.string().optional(),
-    repo: z.string().url().optional(),
+    repo: repoSchema,
     note: z.string().optional(),
   }),
 });

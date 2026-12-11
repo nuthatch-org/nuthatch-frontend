@@ -2,7 +2,7 @@
 title: "CLI guide"
 description: "The everyday Nuthatch commands, with the generated full reference linked below."
 order: 1
-checked: 5.22.0 (2026-11-17)
+checked: 5.25.4 (2026-12-05)
 ---
 
 The whole product is meant to be two commands - `init` and `dev` - and everything else serves them.
@@ -181,7 +181,7 @@ entity circuit.
   signer's public key as 64 hex characters or a file holding them.
 - **`nuthatch audit report`** - summarise the threshold flags over a range (`--json`).
 - **`nuthatch audit sealed --rpc <url>`** - re-fetch a sample of sealed ranges from a second endpoint
-  and compare them row by row; `dev --audit-rpc` does the same in the background.
+  and compare them row by row; `dev --audit-rpc`, or `NUTHATCH_AUDIT_RPC`, does the same in the background.
 - **`nuthatch evidence make "<SELECT>" --at-block N | --at-time T`** - *since 5.22.0.* Ask a running
   nest (`--url`, `http://127.0.0.1:8288` by default) for one answer as of a sealed block and write a
   bundle to stdout or `--out <file>`. `--key <file>` signs it with a `pack keygen` key. A bundle

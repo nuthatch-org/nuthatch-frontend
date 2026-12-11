@@ -25,7 +25,7 @@ const httpQuery = `curl -G 'http://127.0.0.1:8288/sql' \\
       <h1>From contract to nest: indexing USDC</h1>
 
       <p class="preview-note">
-        <strong>This is the current, executable path on v5.22.0.</strong> It creates a nest from
+        <strong>This is the current, executable path on v5.25.4.</strong> It creates a nest from
         a verified contract, backfills its recent history, follows the chain, and serves decoded event data locally.
         The data surface is read-only SQL over HTTP and MCP. GraphQL is a partial read surface, exact
         for a subgraph's event-shaped fields and a named refusal for the rest, it is parked, and the
@@ -40,6 +40,7 @@ const httpQuery = `curl -G 'http://127.0.0.1:8288/sql' \\
       </p>
 
       <h2>One command, one nest</h2>
+      <CopyBlock command="mkdir usdc-nest && cd usdc-nest" />
       <CodeCard code={initCmd} lang="bash" label="shell" />
       <p>
         <code>init</code> vendors the ABI, records the chain and contract in
@@ -51,9 +52,10 @@ const httpQuery = `curl -G 'http://127.0.0.1:8288/sql' \\
         current implementation was deployed, will not decode under this scaffold. Add the earlier ABI
         as a second contract entry before trusting historical totals.
       </p>
-      <CopyBlock command="nuthatch dev --backfill 300" />
+      <CopyBlock command="nuthatch dev --detach --wait-rows --backfill 300" />
       <p>
-        The process backfills the last 300 blocks, so there are rows within seconds, follows the tip,
+        <code>--detach</code> runs it in the background and <code>--wait-rows</code> returns once the first rows are in.
+        The process backfills the last 300 blocks, follows the tip,
         and serves a local API at <code>http://127.0.0.1:8288</code>. Without <code>--backfill</code>,
         <code>dev</code> backfills from the contract's deployment block, which for USDC is 20 million
         blocks and wants your own archive-capable RPC rather than the free public defaults.

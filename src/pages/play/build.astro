@@ -74,6 +74,15 @@ import Layout from '../../layouts/Layout.astro';
     </div>
     </div>
   </section>
+  <script is:inline id="stale-result">
+    // A new query empties the old result table at once, so a query that fails (its message is in #qstatus)
+    // never sits above the previous query's rows. build.js fills the table again when rows arrive.
+    (function () {
+      var run = document.getElementById("query");
+      var result = document.getElementById("result");
+      if (run && result) run.addEventListener("click", function () { result.replaceChildren(); }, true);
+    })();
+  </script>
   <script is:inline type="module" src="/play/build.js"></script>
 </Layout>
 

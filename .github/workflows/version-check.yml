@@ -58,13 +58,19 @@ jobs:
             echo "::error::GitHub returned no tag_name for nuthatch-org/nuthatch latest release"
             exit 1
           fi
+          if ! printf '%s' "$tag" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::release tag is not a plain x.y.z version; refusing to use it"
+            exit 1
+          fi
           echo "tag=v${tag}" >> "$GITHUB_OUTPUT"
           echo "version=${tag}" >> "$GITHUB_OUTPUT"
           echo "latest nuthatch release is v${tag}"
 
       - name: advertised version matches current release
         shell: bash
-        run: ./scripts/version-check.sh "${{ steps.release.outputs.version }}"
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.version }}
+        run: ./scripts/version-check.sh "$RELEASE_TAG"
 
       # #41: the same release, so the version the site names and the commands it teaches agents are
       # judged against one tag. Resolves every `nuthatch ...` in public/llms*.txt against that tag's

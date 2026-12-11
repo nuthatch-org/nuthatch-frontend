@@ -6,9 +6,9 @@
 # is that report.
 #
 # It is deliberately NOT a pull-request check. On a PR the deployed site is *supposed* to be behind
-# the branch, so gating merges on it would be noise that gets switched off within a week. It runs
-# after a merge lands - the moment the gap opens - and once a day, so a gap nobody closed keeps
-# saying so.
+# the branch, so gating merges on it would be noise that gets switched off within a week. Nor on push:
+# a merge is always checked before the manual deploy can exist. It runs once a day, so a gap nobody
+# closed keeps saying so, and by hand after a deploy.
 #
 # `scripts/deploy-drift.mjs` uses only Node builtins, so there is no install step and nothing to
 # cache; a dependency change cannot wedge this workflow.
@@ -16,11 +16,12 @@
 name: deployed-site drift
 
 on:
-  push:
-    branches: [main]
   schedule:
     - cron: '17 7 * * *'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: deploy-drift
@@ -32,8 +33,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - name: compare the deployed site with this commit

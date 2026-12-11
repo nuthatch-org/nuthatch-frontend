@@ -2,7 +2,7 @@
 title: "Install"
 description: "Install the nuthatch binary - curl | sh, cargo install, or a prebuilt release."
 order: 2
-checked: 5.22.0 (2026-11-17)
+checked: 5.25.4 (2026-12-05)
 ---
 
 nuthatch is **one binary**. No Postgres, no Docker, no IPFS, no account - install it and
@@ -12,7 +12,10 @@ you're done.
 
 ```sh
 curl -fsSL https://nuthatch-indexer.com/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
+
+The `export` applies to the current terminal only. If `~/.local/bin` is not already on your `PATH`, add the same line to `~/.bashrc` or `~/.zshrc` so a new terminal finds `nuthatch`.
 
 The script detects your platform, downloads the matching release binary, verifies its checksum, and
 installs `nuthatch` to `~/.local/bin` (override with `NUTHATCH_INSTALL_DIR`). It's short and
@@ -49,12 +52,17 @@ repository and workflow rather than merely the integrity of bytes in transit:
 
 ```sh
 gh attestation verify nuthatch-x86_64-unknown-linux-gnu.tar.gz --repo nuthatch-org/nuthatch \
-  --signer-workflow nuthatch-org/nuthatch/.github/workflows/release.yml --source-ref refs/tags/v5.22.0
+  --signer-workflow nuthatch-org/nuthatch/.github/workflows/release.yml --source-ref refs/tags/v5.25.4
 ```
 
 All three flags matter. `--repo` alone accepts an attestation from any workflow on any ref of the
 repository, and without `--repo` one from any repository at all. `--source-ref` names the tag of the
 release you downloaded.
+
+## Without installing: npx
+
+With Node installed, `npx -y nuthatch-indexer` downloads the release binary and runs it, no compiler
+needed. Put it in front of any command, for example `npx -y nuthatch-indexer --version`.
 
 ## The graph build
 
@@ -80,14 +88,14 @@ subgraph: see [Subgraph fallback](/docs/build/subgraph-fallback/).
 
 From 5.17.0 every release also carries `nuthatch-flight-<target>.tar.gz` for `aarch64-apple-darwin`,
 `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu`, built with `--features flight` and attested
-like the others, and the image `ghcr.io/nuthatch-org/nuthatch:5.22.0-flight`, never tagged `latest`.
+like the others, and the image `ghcr.io/nuthatch-org/nuthatch:5.25.4-flight`, never tagged `latest`.
 It serves Arrow Flight SQL beside the HTTP API with `nuthatch dev --flight 127.0.0.1:8815`. The default
 binary needs none of it to answer [in Arrow over HTTP](/docs/reference/http-api/#answers-in-arrow).
 
 ## Container image
 
 ```sh
-docker run --rm ghcr.io/nuthatch-org/nuthatch:5.22.0 --version
+docker run --rm ghcr.io/nuthatch-org/nuthatch:5.25.4 --version
 ```
 
 `:latest` is the newest stable release, and from 5.18.0 a pre-release or a patch on an older line
@@ -95,12 +103,16 @@ never moves it; pin the version for anything you care about. From 5.18.0 the ima
 after the release has passed its gates, and each carries a build-provenance attestation too. `linux/amd64`
 only for now, and no image carries the graph build: on an arm64 Linux host, or to serve GraphQL, use a
 binary. The image carries the **same binary attached to the GitHub Release**, so the two cannot
-drift. Scaled mode needs the `-scaled` tag (`5.22.0-scaled`): the default image is the embedded build
+drift. Scaled mode needs the `-scaled` tag (`5.25.4-scaled`): the default image is the embedded build
 and carries no database driver. See [Deploy it](/docs/operate/deploy/) for running it properly.
 
 ## From source
 
-Only needed on a platform we do not publish a binary for. **The toolchain pin is required, not
+Only needed on a platform we do not publish a binary for. Unlike the installer, this route needs a C
+toolchain: the allocator (`tikv-jemalloc-sys`) is built from C source with `make`, and without it the
+build stops with `failed to execute command: No such file or directory`. Install `make` and a C compiler
+first: `sudo apt install build-essential` on Debian and Ubuntu, `sudo dnf groupinstall "Development Tools"`
+on Fedora and RHEL, `xcode-select --install` on macOS. **The toolchain pin is required, not
 advisory:**
 
 ```sh
@@ -127,9 +139,13 @@ Then take the two-minute path: [Quickstart](/docs/start/quickstart/) - from a co
 live, queryable API. The contract here is WETH, and `init` detects its chain:
 
 ```sh
-nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --alias weth
-nuthatch dev --backfill 300
+mkdir weth-nest && cd weth-nest
+nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth
+nuthatch dev --detach --wait-rows --backfill 300
+nuthatch sql "SELECT count(*) FROM weth__transfer"
 ```
+
+`init` writes into the current directory, so start in an empty one rather than `$HOME`. `sql` runs inside `weth-nest`; from another directory add `--dir weth-nest`. `--detach` runs `dev` in the background and `--wait-rows` returns once the first rows are in.
 
 `--backfill 300` starts 300 blocks behind the tip, so there are rows within seconds. Without it `dev`
 backfills from the contract's deployment block, which for a contract with a long history wants your

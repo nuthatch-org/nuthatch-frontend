@@ -2,7 +2,7 @@
 title: "Upgrading a nest"
 description: "The N-1 resync tax, solved by the runtime rather than by a command you have to remember."
 order: 10
-checked: 5.22.0 (2026-11-17)
+checked: 5.25.4 (2026-12-05)
 ---
 
 The N-1 problem is the subgraph resync tax: version N is live, version N+1 needs days of backfill, and
@@ -31,6 +31,189 @@ build's internal schema. The full contract is in the operator guide's
 
 4.x held the same promise from 4.0.0 to 4.15.2. 5.0.0 broke it twice, both for the WASM layer it
 removed, and that is why it is a major version.
+
+## Upgrading to 5.25
+
+Replace the binary and restart. A 5.24.x store is used as it is, with no storage migration, and no
+NID, registry hash or sealed segment moves.
+
+- **Evidence bundles keep verifying.** A signed `nuthatch evidence make` bundle made with 5.24.3
+  verifies with 5.25.0, with the same rows, `rows_sha256` and `segments_sha256`; only `made_with`
+  differs. A bundle does not record the engine version.
+- **Some statements that used to answer now return a `400`**, because the old answer was wrong.
+  `CAST(1 AS DECIMAL(10,255))` answered `0` and is now
+  `Binder Error: DECIMAL type scale cannot be greater than width`. `COUNT(DISTINCT *)` answered `1`
+  and is now refused. So are `count` with several arguments, a boolean or `NULL` as an `ORDER BY`
+  key, a literal other than a position as a `DISTINCT ON` key, and `f(x) EXPORT_STATE`.
+  `substr` and the `regexp_*` functions refuse arguments that are out of range or that name a
+  missing group. Fix the statement.
+- **Some answers change.** `COUNT(t.*)` counts only the rows where `t` is present, `regr_slope` and
+  `regr_r2` follow DuckDB when there is no spread, `concat_ws` flattens list arguments, and `FROM t`
+  in a branch of a `UNION` reads as `SELECT * FROM t`.
+- **An address-history nest with `NUTHATCH_STATE_RPC` or `NUTHATCH_HISTORY_SOURCE` exported** now
+  ignores the variable and warns, naming it.
+- **`nuthatch sql --url` and `diff` work from a directory that is not a nest** (#3234). `sql --url
+  http://127.0.0.1:8288 "..."` used to stop with `no nest in .`. It now tries `--url` first, and
+  reports `no_nest` (exit 3) only when nothing answers. The default `--url` counts too, so any
+  instance on `:8288` answers from an unrelated directory; pass another `--url` to avoid that.
+- **`npx nuthatch-indexer` refuses to run a binary it cannot verify** (#3238). If the package's
+  `checksums.json` is missing or unreadable, or has no valid SHA-256 for your platform, the launcher
+  stops and asks you to reinstall. It downloads nothing in that case.
+
+5.24 is a long-term-support line, so operators who want only security fixes can stay on it. The
+[release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.0) carry the rest,
+including two known P1 issues: one in the hosted-nest deploy scripts and one in the opt-in Xatu
+history source.
+
+### 5.25.1
+
+Replace the binary and restart. A 5.25.0 store is used as it is, with no storage migration, and no
+NID, registry hash or sealed segment moves. Coming from 5.24.x, take 5.25.2 rather than 5.25.0 and
+read the 5.25 notes above as well. The upgrade commands are the install ones, and each takes the
+latest release:
+
+```sh
+curl -fsSL https://nuthatch-indexer.com/install.sh | sh
+npx -y nuthatch-indexer --version
+```
+
+The first replaces the binary in `~/.local/bin`. The second is for the npm launcher and prints the
+version it ran. [Install](/docs/start/install/) has the attestation check for a download by hand.
+
+What to know:
+
+- **If you ran `nuthatch init` on 5.25.0 with a keyed `NUTHATCH_RPC`, look at `nuthatch.toml`.**
+  5.25.0 copied that URL, key included, into `rpc_urls`, and the generated `.gitignore` does not
+  list the file (#3248). 5.25.1 does not rewrite an existing file, so the URL stays until you remove
+  it, and removing it does not remove it from git history. Rotate the key if the file was committed,
+  shared or pushed.
+- **`init` no longer writes a URL that came from `NUTHATCH_RPC`** (#3249). The file gets
+  `rpc_urls = []` and `init` says the URL was left in the environment. `dev` and `start` read
+  `NUTHATCH_RPC` on every run, so keep it set. A URL passed with `--rpc` is still written, and
+  `init` now warns when it looks like it carries a credential.
+- **`init` exits with code 8 on an HTTP 401 or 403** from the endpoint you supplied, and creates no
+  nest. It used to print the refusal and exit 0, so a script that ran `init` and carried on needs to
+  handle the failure.
+- **MCP `init_nest` no longer saves `rpc`.** Pass `rpc` to `start_indexing` as well.
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.1) carry the rest.
+
+### 5.25.2
+
+Replace the binary and restart. A 5.25.1 store is used as it is. This is a patch with two first-run
+fixes, and the upgrade commands are the ones under 5.25.1. Coming from an earlier release, read the
+notes above as well.
+
+What to know:
+
+- **A failed `init` leaves no `abis/` behind** (#3251, #3252). `init` now creates the nest's `abis/`
+  directory only after every contract and ABI has resolved, so a refused RPC key or an unreadable
+  `--abi` file stops it before anything is written. A directory left by an earlier failed run is not
+  removed for you.
+- **If you generated a public nest with `new-nest.sh` before this release, add this line to its env
+  file and restart the nest** (#3219, #3253). The script now writes it, but does not rewrite env files
+  you already have. `/mcp` calls routes in process, past the proxy, so the list is set on the nest:
+
+  ```sh
+  NUTHATCH_MCP_TOOLS=status,schema,tables,table,sql,explain
+  ```
+- **Evidence bundles.** The Burrmill pin is unchanged from 5.25.1 (v0.5.3). Two bundles, one unsigned
+  and one signed, made by the published 5.25.1 macOS arm64 binary over a sealed segment of a local
+  test chain both reproduce under 5.25.2 built from the release branch. Other platforms and a live
+  mainnet nest were not tried.
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.2) carry the rest,
+including two known P1 issues: one in the hosted-nest deploy scripts (#3221) and one in the opt-in
+Xatu history source (#3102).
+
+### 5.25.3
+
+Replace the binary and restart. A 5.25.2 store is used as it is. This is a patch that hardens the
+hosted deploy kit, with no storage migration and no re-index. Coming from an earlier release, read
+the notes above as well.
+
+What to know if you use the hosted-nest scripts under `deploy/`:
+
+- **`dev` reads the audit endpoint from `NUTHATCH_AUDIT_RPC`** (#3255), so a keyed URL need not be an
+  argument. `--audit-rpc` still works. Install this release, then re-run
+  `deploy/audit/enable-from-mac.sh`: it puts the URL in a 0600 environment file and removes an old
+  `--audit-rpc` from the unit.
+- **Rotate any exposed key.** If an audit RPC key was ever in a unit file or a process argument,
+  rotate it.
+- **Check nests for symlinks before a new export** (#3255). `gate-export.sh` now refuses a nest or a
+  stage that holds one.
+- **XDC shim users: reinstall the shim config and restart it** (#3255). The shim now verifies the
+  upstream's certificate and name.
+- **`remove-nest.sh` also refuses `sablier-xdc`** (#3258).
+
+Evidence bundles made by 5.25.2 were not re-verified against this build, and the deploy kit changes
+have not been tried on a real systemd box. The opt-in Xatu history source still checks no checksum
+on its logs files (#3102).
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.3) carry the rest.
+
+### 5.25.4
+
+Replace the binary and restart. A 5.25.3 store is used as it is. This is a patch that makes the first
+run one consistent block, install, `init`, then `dev` (#3280), with no breaking change, no storage
+migration and no re-index. Receipts are unaffected and Burrmill is unchanged (0.5.3). Coming from an
+earlier release, read the notes above as well.
+
+- **The `next:` command that `init` prints puts `--dir` first** (#3280):
+  `nuthatch dev --dir <nest> --detach --wait-rows`, followed by `--backfill 300` where the full
+  backfill would be long.
+- **A newly generated nest's `AGENTS.md` uses the same flag order.** `AGENTS.md` is part of a nest, so
+  a nest scaffolded by 5.25.4 can have a different NID from the same scaffold made by 5.25.3. Data
+  identities do not move, and existing nests are not rewritten.
+- **Showcase fixes** (#3261): amounts and asset paths, and a top-senders chart that no longer throws on
+  a table with no amount column or a null sum.
+
+The opt-in Xatu history source still checks no page checksum on its logs files (#3102), so treat the
+dataset host as trusted or cross-check with `nuthatch audit chain`.
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.4) carry the rest.
+
+## Upgrading to 5.24
+
+Replace the binary and restart. A 5.23 store is used as it is, with no storage migration, and no
+sealed segment, registry hash or data identity moves for an existing nest. Coming from 5.23, 5.24.0
+changes nothing for an existing nest. One kind of script reads differently: text matching on an
+address-history nest's `NUTHATCH_INCOMPLETE` refusal now finds a hint after the unchanged prefix.
+
+The patches are also replace and restart. Check these when you take them:
+
+- **5.24.2 refuses a nest file that is a symlink.** Replace the link with a regular file.
+- **A nest you set to `block_timestamps = "null"`** is `schema_version = 2`, and an older binary
+  refuses it. The setting is off by default, and an indexed nest is refused if it switches to or from
+  it.
+- **5.24.3 bounds the SQL parser.** Expression and type nesting past the bound, or a stacked second
+  statement, gets a `400`.
+
+5.24.1 is a patch on the long-term-support line that only changes which `cargo-deny` advisories are
+ignored. The release notes for
+[5.24.0](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.24.0),
+[5.24.1](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.24.1),
+[5.24.2](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.24.2) and
+[5.24.3](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.24.3) carry the rest.
+
+## Upgrading to 5.23
+
+Replace the binary and restart. A 5.22 store is used as it is, with no storage migration, and no
+sealed segment, registry hash or data identity moves. Check these first:
+
+- **An event nest or runtime on a loopback bind behind a reverse proxy** answers `403` on every
+  route, naming the `Host` it saw, until it is started with `--public-host <name>`, once per name the
+  proxy forwards (#3002, #3009). Add the flag to the `dev` or `serve` command before rolling the
+  binary. A client in a container that calls the host's loopback by another name, such as
+  `host.docker.internal`, needs `--local-host <name>`. A client on the same machine, a bind off
+  loopback and the published Docker image need nothing.
+- **A script that reads `nuthatch` exit statuses** now sees a failure exit 3 to 9 by kind rather
+  than 1 (#3003). 0, 1 and 2 mean what they did.
+- **A newly scaffolded nest's NID differs from a 5.22 scaffold of the same contracts.** Its data
+  identity is unchanged, and existing nests keep their NIDs.
+
+Every other nest has nothing to do. The
+[release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.23.0) carry the rest.
 
 ## Upgrading to 5.22
 
