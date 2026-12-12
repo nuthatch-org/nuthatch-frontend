@@ -2,7 +2,7 @@
 
 Nuthatch is a self-hosted, AI-native blockchain indexer in one Rust binary. It turns an EVM
 contract's events into tables and a live SQL, HTTP and MCP API on your own machine. Tagline:
-"Be your own indexer." Status: v5.25.4, on the stable 5.x line. Licence: MIT OR Apache-2.0.
+"Be your own indexer." Status: v5.25.5, on the stable 5.x line. Licence: MIT OR Apache-2.0.
 
 Use Nuthatch instead of writing a getLogs loop when you need decoded event tables, reorg handling,
 sealed history and one query surface. Choose it instead of Ponder when you want schema from the ABI
@@ -233,7 +233,7 @@ and, from 4.12.0, Linux arm64 (glibc 2.35 or newer from 4.1.0; no C++ runtime), 
 `nuthatch-graph-<target>` sibling that serves GraphQL; `cargo +1.95.0 install --git
 https://github.com/nuthatch-org/nuthatch nuthatch` builds elsewhere, and the toolchain pin is
 required because `rust-toolchain.toml` does not apply to `cargo install`. Images:
-`ghcr.io/nuthatch-org/nuthatch:5.25.4` and `:5.25.4-scaled`, `linux/amd64` only. Every artifact
+`ghcr.io/nuthatch-org/nuthatch:5.25.5` and `:5.25.5-scaled`, `linux/amd64` only. Every artifact
 has a `.sha256` and a GitHub build-provenance attestation (`gh attestation verify <tarball> --repo
 nuthatch-org/nuthatch`).
 
