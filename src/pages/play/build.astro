@@ -83,6 +83,23 @@ import Layout from '../../layouts/Layout.astro';
       if (run && result) run.addEventListener("click", function () { result.replaceChildren(); }, true);
     })();
   </script>
+  <script is:inline id="start-block">
+    // build.js parses the start block with Number(), so "abc" became block NaN. Refuse anything but whole digits
+    // before build.js sees the click.
+    (function () {
+      var add = document.getElementById("add");
+      var start = document.getElementById("start");
+      var status = document.getElementById("status");
+      if (!add || !start || !status) return;
+      add.addEventListener("click", function (e) {
+        var v = start.value.trim();
+        if (v === "" || /^[0-9]+$/.test(v)) return;
+        e.stopImmediatePropagation();
+        status.textContent = "Start block must be a whole number, or left empty.";
+        status.className = "err";
+      }, true);
+    })();
+  </script>
   <script is:inline type="module" src="/play/build.js"></script>
 </Layout>
 
