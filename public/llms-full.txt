@@ -2,7 +2,7 @@
 
 Nuthatch is a self-hosted, AI-native blockchain indexer in one Rust binary. It turns an EVM
 contract's events into tables and a live SQL, HTTP and MCP API on your own machine. There is no
-mandatory third-party data dependency. Tagline: "Be your own indexer." Status: **v5.25.4**, on the
+mandatory third-party data dependency. Tagline: "Be your own indexer." Status: **v5.25.5**, on the
 stable 5.x line. Licence: MIT OR Apache-2.0.
 
 Use Nuthatch instead of writing a getLogs loop when you need decoded event tables, reorg handling,
@@ -545,11 +545,11 @@ script stops and prints the source-build command. Each release carries
 stops an attestation from any repository being accepted). The Linux binaries are dynamically linked,
 needs glibc 2.35 or newer from 4.1.0 (Debian 12 and Ubuntu 22.04 qualify; RHEL 9 and Amazon Linux
 2023 ship 2.34 and need the source build) and no C++ runtime. Container images:
-`ghcr.io/nuthatch-org/nuthatch:5.25.4` (embedded) and `:5.25.4-scaled`, `linux/amd64` only, the
+`ghcr.io/nuthatch-org/nuthatch:5.25.5` (embedded) and `:5.25.5-scaled`, `linux/amd64` only, the
 same binary as the release; no image carries the graph build.
 
 ```sh
-docker run --rm ghcr.io/nuthatch-org/nuthatch:5.25.4 --version
+docker run --rm ghcr.io/nuthatch-org/nuthatch:5.25.5 --version
 rustup toolchain install 1.95.0
 cargo +1.95.0 install --git https://github.com/nuthatch-org/nuthatch nuthatch
 ```
