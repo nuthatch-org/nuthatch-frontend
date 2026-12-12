@@ -2,7 +2,7 @@
 title: "limit exceeded on BNB Chain's public RPC"
 description: "Why BNB Chain's public endpoints answer eth_getLogs with -32005 limit exceeded, header not found or an empty array for old blocks, and what to use instead."
 order: 5
-checked: 5.25.4 (2026-12-05)
+checked: 5.25.5 (2026-12-10)
 ---
 
 ```json

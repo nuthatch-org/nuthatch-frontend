@@ -2,7 +2,7 @@
 title: "MCP server"
 description: "The built-in MCP surface - schema discovery, SQL, entity lookup, and provenance."
 order: 4
-checked: 5.25.4 (2026-12-05)
+checked: 5.25.5 (2026-12-10)
 ---
 
 The protocol reference for the built-in Model Context Protocol server. For the experience - wiring
@@ -26,7 +26,10 @@ longer breaks the routes.
 
 ## Tools
 
-The nine generic tools below are advertised on every nest (eight before 5.22.0, which added `at`). The capability-gated ones are advertised
+The generic tools below are advertised on every nest, except a public nest, which advertises six: `status`, `schema`,
+`tables`, `table`, `sql` and `explain`. Its env file sets `NUTHATCH_MCP_TOOLS`, a comma-separated list of tool names
+that limits `tools/list`, `tools/call` and the prompts naming a tool to those. Unset offers every tool; set but empty
+offers none. The authoring tools stay on stdio. Otherwise nine are advertised (eight before 5.22.0, which added `at`). The capability-gated ones are advertised
 only where they will return data (RFC-0025): `balance`/`top_balances` where the nest has a
 transfer-shaped decoder, `flags`/`exposure` where compliance is configured, and `queries`/`query`
 where the mount declares named queries. Since 5.21.0 a mount that answers only declared queries

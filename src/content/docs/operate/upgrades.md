@@ -2,7 +2,7 @@
 title: "Upgrading a nest"
 description: "The N-1 resync tax, solved by the runtime rather than by a command you have to remember."
 order: 10
-checked: 5.25.4 (2026-12-05)
+checked: 5.25.5 (2026-12-10)
 ---
 
 The N-1 problem is the subgraph resync tax: version N is live, version N+1 needs days of backfill, and
@@ -172,6 +172,26 @@ The opt-in Xatu history source still checks no page checksum on its logs files (
 dataset host as trusted or cross-check with `nuthatch audit chain`.
 
 The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.4) carry the rest.
+
+### 5.25.5
+
+Replace the binary and restart. A 5.25.4 store is used as it is. This is a patch with a security fix
+and one change to sealing, with no breaking change, no storage migration and no re-index. Burrmill is
+unchanged (0.5.3). Coming from an earlier release, read the notes above as well.
+
+- **serde_json is bumped to 1.0.157** for RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (#3288). Upgrade if
+  you run an earlier build.
+- **Seal ties are broken on key-sorted rows** (#3282). Two rows in a sealed segment that tie on
+  `(block_number, log_index)` but have different column sets are now ordered by their top-level keys,
+  sorted, not by insertion order, so a fold and a single seal produce the same bytes. Sealed bytes
+  for such ties change; other rows and the order of values inside nested objects do not. Receipts and
+  segments made by 5.25.4 still verify under 5.25.5. The tie-break path itself was not exercised in
+  the check the release notes describe.
+
+The opt-in Xatu history source still checks no page checksum on its logs files (#3102), so treat the
+dataset host as trusted or cross-check with `nuthatch audit chain`.
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.5) carry the rest.
 
 ## Upgrading to 5.24
 

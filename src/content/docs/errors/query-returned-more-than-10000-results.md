@@ -2,7 +2,7 @@
 title: "query returned more than 10000 results"
 description: "Why eth_getLogs answers -32005 query returned more than 10000 results, how to page around it by hand, and what a nest does instead."
 order: 1
-checked: 5.25.4 (2026-12-05)
+checked: 5.25.5 (2026-12-10)
 ---
 
 ```json
