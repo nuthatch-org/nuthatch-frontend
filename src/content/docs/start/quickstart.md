@@ -55,7 +55,7 @@ WETH is a plain contract with no proxy, so `init` has nothing to warn about and 
 ## 3. Run it
 
 `dev` backfills, follows the tip, decodes every declared event, and serves an HTTP API - all in one
-process. It ends by printing `API live on http://127.0.0.1:8288`; try `GET /` and `/metrics` there.
+process. In the foreground it ends by printing `API live on http://127.0.0.1:8288`; with `--detach` (below) it prints `nuthatch dev is serving at http://127.0.0.1:8288` and the log path. Try `GET /` and `/metrics` there.
 
 ```sh
 nuthatch dev --detach --wait-rows --backfill 300
@@ -64,6 +64,8 @@ nuthatch dev --detach --wait-rows --backfill 300
 `--detach` runs it in the background and `--wait-rows` returns once the first rows are in, so the next command has something to read. `--backfill 300` starts 300 blocks behind the tip, about an hour of mainnet, so there are rows within
 seconds. Without the flag `dev` backfills from the contract's deployment block. For WETH that is millions of blocks, a long backfill on free public endpoints and a job for your own RPC. When a from-deployment backfill is long, `init` prints a
 `nuthatch dev --backfill N` line under its `next:` hint and `dev` logs the span at cold start.
+
+If this waits without output, or ends with `indexed no row within 300s`, the free RPCs are not answering. Run `nuthatch stop --dir weth-nest`, set `NUTHATCH_RPC` to your own endpoint (see below), and re-run the `dev` line.
 
 ### Bring your own RPC for real backfills
 

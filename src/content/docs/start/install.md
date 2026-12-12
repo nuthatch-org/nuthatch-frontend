@@ -52,12 +52,12 @@ repository and workflow rather than merely the integrity of bytes in transit:
 
 ```sh
 gh attestation verify nuthatch-x86_64-unknown-linux-gnu.tar.gz --repo nuthatch-org/nuthatch \
-  --signer-workflow nuthatch-org/nuthatch/.github/workflows/release.yml --source-ref refs/tags/v5.25.5
+  --signer-workflow nuthatch-org/nuthatch/.github/workflows/release.yml --source-ref refs/tags/v<version>
 ```
 
 All three flags matter. `--repo` alone accepts an attestation from any workflow on any ref of the
 repository, and without `--repo` one from any repository at all. `--source-ref` names the tag of the
-release you downloaded.
+release you downloaded: replace `<version>` with what `nuthatch --version` prints (for 5.25.5, `refs/tags/v5.25.5`), or the command exits 1 on a newer release.
 
 ## Without installing: npx
 
