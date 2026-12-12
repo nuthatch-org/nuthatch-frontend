@@ -2,7 +2,7 @@
 title: "Upgrading a nest"
 description: "The N-1 resync tax, solved by the runtime rather than by a command you have to remember."
 order: 10
-checked: 5.25.4 (2026-12-05)
+checked: 5.25.5 (2026-12-10)
 ---
 
 The N-1 problem is the subgraph resync tax: version N is live, version N+1 needs days of backfill, and
@@ -152,7 +152,7 @@ on its logs files (#3102).
 
 The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.3) carry the rest.
 
-### 5.25.4
+### 5.25.5
 
 Replace the binary and restart. A 5.25.3 store is used as it is. This is a patch that makes the first
 run one consistent block, install, `init`, then `dev` (#3280), with no breaking change, no storage
@@ -163,7 +163,7 @@ earlier release, read the notes above as well.
   `nuthatch dev --dir <nest> --detach --wait-rows`, followed by `--backfill 300` where the full
   backfill would be long.
 - **A newly generated nest's `AGENTS.md` uses the same flag order.** `AGENTS.md` is part of a nest, so
-  a nest scaffolded by 5.25.4 can have a different NID from the same scaffold made by 5.25.3. Data
+  a nest scaffolded by 5.25.5 can have a different NID from the same scaffold made by 5.25.3. Data
   identities do not move, and existing nests are not rewritten.
 - **Showcase fixes** (#3261): amounts and asset paths, and a top-senders chart that no longer throws on
   a table with no amount column or a null sum.
@@ -171,7 +171,7 @@ earlier release, read the notes above as well.
 The opt-in Xatu history source still checks no page checksum on its logs files (#3102), so treat the
 dataset host as trusted or cross-check with `nuthatch audit chain`.
 
-The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.4) carry the rest.
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.5) carry the rest.
 
 ## Upgrading to 5.24
 
