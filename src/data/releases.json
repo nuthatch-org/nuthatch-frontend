@@ -1,4 +1,5 @@
 [
+  {"version":"5.25.5","date":"2026-12-10","headline":"Nuthatch 5.25.5 is a patch cut from main.","url":"https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.5"},
   {"version":"5.25.4","date":"2026-12-05","headline":"Nuthatch 5.25.4 is a patch cut from main.","url":"https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.4"},
   {"version":"5.25.3","date":"2026-12-03","headline":"Nuthatch 5.25.3 is a patch cut from main.","url":"https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.3"},
   {"version":"5.25.2","date":"2026-12-02","headline":"Nuthatch 5.25.2 is a patch cut from main with two first-run fixes: a failed `nuthatch init` no longer leaves an empty `abis/` directory (#3251), and `new-nest.sh` now sets `NUTHATCH_MCP_TOOLS` on the nests it generates (#3219).","url":"https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.2"},
