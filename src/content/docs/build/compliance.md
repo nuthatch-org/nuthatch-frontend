@@ -2,7 +2,7 @@
 title: Compliance pack
 description: Optional labels, flags, exposure and alerts - a derive-only stage over decoded transfers.
 order: 7
-checked: 5.25.5 (2026-12-10)
+checked: 5.25.6 (2026-12-13)
 ---
 
 Some nests need more than raw rows: flag transfers that cross a threshold, measure an address's

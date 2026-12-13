@@ -2,7 +2,7 @@
 title: "Upgrading a nest"
 description: "The N-1 resync tax, solved by the runtime rather than by a command you have to remember."
 order: 10
-checked: 5.25.5 (2026-12-10)
+checked: 5.25.6 (2026-12-13)
 ---
 
 The N-1 problem is the subgraph resync tax: version N is live, version N+1 needs days of backfill, and
@@ -192,6 +192,25 @@ The opt-in Xatu history source still checks no page checksum on its logs files (
 dataset host as trusted or cross-check with `nuthatch audit chain`.
 
 The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.5) carry the rest.
+
+### 5.25.6
+
+Replace the binary and restart. A 5.25.5 store is used as it is. This is a patch that adds an opt-in
+`logsBloom` cross-check, with no breaking change, no storage migration and no re-index. Burrmill is
+unchanged (0.5.3). Coming from an earlier release, read the notes above as well.
+
+- **`--bloom-check` re-asks an empty `getLogs` window when a header's `logsBloom` says a log may
+  be there** (#3328). It is off unless you pass it.
+- **`--bloom-check` also catches a block silently left out of a non-empty window** (#3367). When a
+  lagging node returns block `m-1`'s logs and leaves out block `m`, the check looks at every block of
+  the window that the answer holds no log for, and re-asks those blocks when their bloom allows a match.
+- **`eth_getLogs` answers that hold logs outside the asked range are refused** (#3302), and the window
+  is retried on the next endpoint.
+
+The opt-in Xatu history source still checks no page checksum on its logs files (#3102), so treat the
+dataset host as trusted or cross-check with `nuthatch audit chain`.
+
+The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.6) carry the rest.
 
 ## Upgrading to 5.24
 
