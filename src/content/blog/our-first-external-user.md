@@ -1,7 +1,7 @@
 ---
 title: "Our first external user found the gap our tests missed"
 date: "2026-12-13"
-description: "An outside builder installed nuthatch 5.25.5, verified it, ran doctor, then pointed the --bloom-check flag, merged to main that day, at five real tip-race blocks on Polygon. 20 of 61 fills were missing. This is the gap they found, why our tests missed it, and the fix we are making."
+description: "An outside builder installed nuthatch 5.25.5, verified it, ran doctor, then pointed the --bloom-check flag, merged to main that day, at five real tip-race blocks on Polygon. 20 of 61 fills were missing. This is the gap they found, why our tests missed it, and the fix that shipped in v5.25.6."
 author: "cargopete"
 tags: ["nuthatch", "rpc", "polygon", "reliability", "users"]
 draft: false
@@ -21,7 +21,7 @@ npx -y nuthatch-indexer doctor
 
 It passed cleanly. That part was uneventful, which is how it should be.
 
-Then they went further than I expected anyone to go on day one. They tried `--bloom-check`, a flag from [PR #3328](https://github.com/nuthatch-org/nuthatch/pull/3328), merged on 13 December. It is on main, not in a release yet: the latest release is v5.25.5, and the flag is coming in v5.25.6. They ran it against five real tip-race blocks on Polygon.
+Then they went further than I expected anyone to go on day one. They tried `--bloom-check`, a flag from [PR #3328](https://github.com/nuthatch-org/nuthatch/pull/3328), merged on 13 December. It is now in [v5.25.6](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.6). They ran it against five real tip-race blocks on Polygon.
 
 ## What --bloom-check is for
 
@@ -43,9 +43,9 @@ That is the worst kind of failure for an indexer. Not a crash, but a table that 
 
 Our tests covered a lagging node that returns nothing. None of them covered one that returns part of a window. The first is the obvious failure, so it is the one I wrote down. A node that answers for the blocks it has and drops the rest is just as plausible once you think about it. I had not thought about it. A test suite can only ask the questions its author thinks to ask.
 
-## The fix we are making
+## The fix, shipped in v5.25.6
 
-The fix is in progress. It is not merged and not released, and I will not call it done until it is. What it does:
+The fix was merged in [PR #3367](https://github.com/nuthatch-org/nuthatch/pull/3367) and shipped in [v5.25.6](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.6). What it does:
 
 - Check `logsBloom` for every block in `[from, to]` that came back with zero logs, not only when the whole window is empty. In their case, block `m` returned no logs while its bloom said it might hold matching ones, so it gets re-asked.
 - Read those headers in capped batches, at most 800 blocks per batch, so a wide window does not turn into one enormous request.
@@ -53,7 +53,15 @@ The fix is in progress. It is not merged and not released, and I will not call i
 - If every zero-log block's bloom says there is no match, keep the answer as it is, with no re-ask.
 - With `--bloom-check` off, none of this runs, and it costs nothing.
 
-We have not run their five blocks against the fix yet, because there is no build of it yet. When there is, those blocks are the first thing it has to pass.
+We then re-ran their five blocks on the released v5.25.6 binary, against a lagging RPC that returned block `m-1`'s logs and silently left out block `m`. Across the five blocks, those blocks held 331 `OrderFilled` logs. Without the flag, none of block `m`'s logs were stored (0 of 331). With `--bloom-check 2`, all 331 were stored, matching a direct `eth_getLogs` read of the same blocks.
+
+To run it yourself:
+
+```
+nuthatch dev --dir polymarket-nest --bloom-check 2 --rpc=<url>
+```
+
+`--bloom-check` is off unless you pass it.
 
 ## Why this matters more than the bug
 
