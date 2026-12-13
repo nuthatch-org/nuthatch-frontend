@@ -47,7 +47,7 @@ const SPECIAL = {
           <p>bloom was never read</p>
           <p class="gap"><span class="bad">✗ 20 / 61 fills missed</span></p>
           <div class="out">
-            <p class="cmt">// the fix in progress</p>
+            <p class="cmt">// the fix, shipped in v5.25.6</p>
             <p class="hi">check logsBloom for every</p>
             <p class="hi">zero-log block in [from, to]</p>
           </div>
