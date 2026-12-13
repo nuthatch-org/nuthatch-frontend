@@ -2,7 +2,7 @@
 title: What is a nest?
 description: A nest is a content-addressed specification of a question about on-chain data - a spec, not a program.
 order: 1
-checked: 5.25.5 (2026-12-10)
+checked: 5.25.6 (2026-12-13)
 ---
 
 A **nest** is the unit of everything in nuthatch. It's a content-addressed, reproducible
