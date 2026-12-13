@@ -3,12 +3,14 @@
 // flow. Full transcript is static in the DOM (works with JS disabled). With JS,
 // it types out; the reserved line-height means zero layout shift either way.
 import { transcript, prefix } from '../data/transcript';
+interface Props { index?: string; title?: string }
+const { index = '02', title = 'nuthatch // real run' } = Astro.props;
 const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve', out: 'pre-out' } as const;
 ---
-<div class="term" role="img" aria-label="Terminal transcript of nuthatch init, nuthatch dev --detach --wait-rows --backfill 300 and a SQL count of WETH transfers, with the API live on 127.0.0.1 port 8288.">
+<div class="term on-dark" role="img" aria-label="Terminal transcript of nuthatch init, nuthatch dev --detach --wait-rows --backfill 300 and a SQL count of WETH transfers, with the API live on 127.0.0.1 port 8288.">
   <div class="term-bar">
-    <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="term-title">nuthatch - zsh - 92×14</span>
+    <span class="num-badge num-badge--ochre term-idx" aria-hidden="true">{index}</span>
+    <span class="term-title">{title}</span>
   </div>
   <div class="term-body" aria-hidden="true">
     {transcript.map((l) => (
@@ -19,22 +21,21 @@ const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve', out: 'pre-out' }
 
 <style>
   .term {
-    background: var(--bg-code);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    background: var(--term-bg);
+    border: var(--rule) solid var(--ink);
+    border-radius: 0;
     overflow: hidden;
   }
   .term-bar {
-    display: flex; align-items: center; gap: 0.75rem;
-    padding: 0.6rem 0.9rem;
-    background: color-mix(in srgb, var(--text) 5%, var(--bg-code));
-    border-bottom: 1px solid var(--border);
+    display: flex; align-items: stretch; gap: 0.9rem;
+    background: var(--term-bg);
+    border-bottom: var(--rule-thin) solid #3A3A3A;
   }
-  .term-dots { display: inline-flex; gap: 0.45rem; }
-  .term-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--border-hi); }
+  .term-idx { height: auto; min-height: 2.2rem; font-size: 1.1rem; border: 0; border-right: var(--rule-thin) solid var(--ink); }
   .term-title {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; color: var(--text-faint);
-    margin-inline: auto; padding-right: 3rem;
+    align-self: center;
+    font-family: var(--font-mono); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--term-muted);
   }
   .term-body {
     font-family: 'JetBrains Mono', monospace;
@@ -51,7 +52,7 @@ const pre = { cmd: 'pre-cmd', ok: 'pre-ok', serve: 'pre-serve', out: 'pre-out' }
   }
   .tline--out { padding-left: 1.2rem; }
   .tline-pre { flex-shrink: 0; font-weight: 500; }
-  .pre-cmd { color: var(--accent); }
+  .pre-cmd { color: var(--ochre); }
   .pre-ok { color: var(--ok); }
   .pre-out { display: none; }
   .pre-serve { color: var(--ok); }

@@ -15,40 +15,166 @@ const rows: { p: string; c: string[] }[] = [
   { p: 'Data comes from', c: ['indexers on the network', 'your RPC endpoint', 'your RPC endpoint'] },
   { p: 'What you run', c: ['nothing, or graph-node + Postgres + IPFS', 'Node.js, plus Postgres in production', 'one binary'] },
   { p: 'Query with', c: ['GraphQL', 'SQL, GraphQL', 'SQL, HTTP, MCP'] },
-];---
-<Layout path="/" ambient>
-  <!-- 1. HERO -->
-  <section class="hero">
-    <canvas class="hero-scene" data-scene="machine-room" aria-hidden="true"></canvas>
-    <div class="scan" aria-hidden="true"></div>
-    <div class="wrap hero-inner">
-      <div class="hero-copy">
-      <p class="hero-eyebrow rise rise-1"><span class="tag">v5.25.4 · MIT OR Apache-2.0</span></p>
-      <h1 class="rise rise-1">Be your own indexer.</h1>
-      <p class="hero-sub narrow rise rise-2">
-        Turn an EVM contract's history into a local SQL database. One Rust binary, no Postgres,
-        no subgraph to write, and an MCP server built in.
-      </p>
+];
 
-      <div class="hero-cta rise rise-3">
-        <CopyBlock command={'curl -fsSL https://nuthatch-indexer.com/install.sh | sh && export PATH="$HOME/.local/bin:$PATH"'} size="lg" />
-        <p class="hero-alt">
-          or: <a href="/install">build with cargo</a>
-          &nbsp;·&nbsp;
-          <a href="https://github.com/nuthatch-org/nuthatch-frontend/blob/main/public/install.sh" rel="noopener">verify the script</a>
-          &nbsp;·&nbsp;
-          <a href="/hosting">have us host it, free</a>
-        </p>
-      </div>
+const PM_SAMPLES = 'https://subgraphs.nuthatch-indexer.com/pm/';
+// The Polymarket live-tail quickstart, as in the polymarket-nest README.
+const QS_CMDS = [
+  'npx -y nuthatch-indexer init --from https://github.com/nuthatch-org/polymarket-nest',
+  'npx -y nuthatch-indexer dev --dir polymarket-nest --detach --wait-rows --backfill 300',
+  'npx -y nuthatch-indexer sql --dir polymarket-nest "select block_time, venue, side, price, shares from fills limit 5"',
+];
+const QUICKSTART = QS_CMDS.join('\n');
+// Rows copied from a real run of the commands above (nuthatch 5.25.5 from npm, linux x86_64), unedited.
+const QS_TABLE = [
+  ' block_time           | venue    | side | price               | shares     ',
+  '----------------------+----------+------+---------------------+------------',
+  ' 2026-12-13T14:23:28Z | exchange | BUY  | 0.47                | 5.0        ',
+  ' 2026-12-13T14:23:28Z | exchange | BUY  | 0.53                | 5.0        ',
+  ' 2026-12-13T14:23:29Z | exchange | BUY  | 0.72                | 5.0        ',
+  ' 2026-12-13T14:23:29Z | exchange | BUY  | 0.7200000002587202  | 154.607143 ',
+  ' 2026-12-13T14:23:29Z | exchange | BUY  | 0.27999999974938466 | 159.607143 ',
+  '(5 rows)',
+].join('\n');
 
-      <div class="hero-links rise rise-3">
-        <a class="btn btn-ghost" href={GH} rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          Star on GitHub ↗
-        </a>
-      </div>
-      </div>
+// Every line here is a claim this site or the nuthatch README already makes.
+const SPECS: { n: string; t: string; lines: string[] }[] = [
+  {
+    n: '01', t: 'Single Rust binary',
+    lines: [
+      'No Postgres, no Docker: one process from RPC to query.',
+      'Install with the script, <code>cargo</code>, or run it through <code>npx</code>.',
+      'Single writer; licensed MIT OR Apache-2.0.',
+      'Fully local, and works offline against your own instance.',
+    ],
+  },
+  {
+    n: '02', t: 'Embedded SQL + Parquet',
+    lines: [
+      'Hot store (redb) answers point-reads at the tip.',
+      'Past finality, ranges seal to content-addressed Parquet segments.',
+      'Burrmill, an embedded engine on DataFusion, runs the analytical SQL.',
+      'Query with SQL, HTTP or MCP.',
+    ],
+  },
+  {
+    n: '03', t: 'Any EVM contract',
+    lines: [
+      '<code>init</code> resolves the ABI and scaffolds the project.',
+      'Tables come from the ABI: no subgraph, no handler code.',
+      '<code>dev</code> follows the tip; <code>--backfill</code> starts behind it.',
+      'Reads over JSON-RPC from your endpoint, or the bundled public ones to try it.',
+      'Built-in MCP server for coding agents.',
+    ],
+  },
+];
+---
+<Layout path="/">
+  <!-- 1. HERO: a split slab, copy on the left, the live-tail quickstart on the right -->
+  <section class="hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-eyebrow"><span class="tag">v5.25.5 · MIT OR Apache-2.0</span><span class="stamp stamp--ochre hero-live">Live // Polygon + EVM</span></p>
+          <h1 id="hero-h" class="hero-h">Local SQL.<br /> Zero Docker.<br /> <span class="hero-h-red">One Rust binary.</span></h1>
+          <div class="hero-rule" aria-hidden="true"></div>
+          <p class="hero-kicker">Be your own indexer.</p>
+          <p class="hero-sub">
+            Turn an EVM contract's history into a local SQL database. One Rust binary, no Postgres,
+            no subgraph to write, and an MCP server built in.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href={GH} rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              GitHub repo ↗
+            </a>
+            <a class="btn btn-ghost" href="/install">Install &amp; quickstart</a>
+            <a class="btn btn-ghost" href={PM_SAMPLES} rel="noopener">Polymarket Parquet samples ↗</a>
+            <button class="btn btn-ghost copyblock-btn hero-copy-btn" type="button" data-copy={QUICKSTART} aria-label="Copy the three quickstart commands">
+              <span><span aria-hidden="true">$ </span><span class="copyblock-btn-label">copy</span> quickstart</span>
+            </button>
+          </div>
+          <p class="hero-alt">
+            or install the binary: <a href="/install">curl, cargo or npx</a>
+            &nbsp;·&nbsp;
+            <a href="https://github.com/nuthatch-org/nuthatch-frontend/blob/main/public/install.sh" rel="noopener">verify the script</a>
+            &nbsp;·&nbsp;
+            <a href="/hosting">have us host it, free</a>
+          </p>
+        </div>
 
+        <div class="hero-term on-dark">
+          <div class="qs-bar">
+            <span class="num-badge num-badge--ochre qs-idx" aria-hidden="true">01</span>
+            <span class="qs-title">Polymarket // live tail // three commands</span>
+            <button class="copyblock-btn qs-copy" type="button" data-copy={QUICKSTART} aria-label="Copy the three quickstart commands">
+              <span class="copyblock-btn-label">copy</span>
+            </button>
+          </div>
+          <div class="qs-body">
+            {QS_CMDS.map((c) => (
+              <p class="qs-cmd"><span class="qs-p" aria-hidden="true">$</span><code>{c}</code></p>
+            ))}
+            <div class="qs-out" aria-label="Output of a real run of the three commands">
+              <p class="qs-label">// output, real run, trimmed</p>
+              <p><span class="qs-ok">✓</span> nest 'polymarket' ready - polymarket-nest on polygon, 5 contract(s), 67 table(s), 0 anonymous event(s) skipped</p>
+              <p><span class="qs-ok">✓</span> nuthatch dev is serving at http://127.0.0.1:8288 (pid 2962357)</p>
+              <p class="qs-time"><span class="qs-dim">init + dev, under time:</span> real 0m3.908s</p>
+              <pre class="qs-table">{QS_TABLE}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1b. SPECIFICATION: three numbered cells and a drawing -->
+  <section class="spec" aria-labelledby="spec-h">
+    <div class="wrap">
+      <p class="section-label">Specification</p>
+      <h2 id="spec-h" class="spec-h">Technical data.</h2>
+      <div class="spec-grid">
+        {SPECS.map((sp) => (
+          <article class="spec-cell">
+            <header class="spec-head"><span class="num-badge">{sp.n}</span><h3>{sp.t}</h3></header>
+            <ul class="spec-list">
+              {sp.lines.map((l) => <li set:html={l} />)}
+            </ul>
+          </article>
+        ))}
+        <figure class="spec-cell spec-fig">
+          <svg class="elev" viewBox="0 0 320 240" role="img" aria-labelledby="elev-t">
+            <title id="elev-t">Schematic elevation: a slab block on piers with a stepped arch, drawn on a drafting grid.</title>
+            <defs>
+              <pattern id="elev-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                <path d="M10 0H0V10" fill="none" stroke="#141414" stroke-opacity="0.12" stroke-width="0.5" />
+              </pattern>
+            </defs>
+            <rect width="320" height="240" fill="url(#elev-grid)" />
+            <g fill="none" stroke="#141414" stroke-width="2" stroke-linejoin="miter">
+              <path d="M20 210H300" stroke-width="3" />
+              <path d="M40 60H280V110H40Z" />
+              <path d="M40 75H280M40 95H280" stroke-width="1" />
+              <path d="M70 60V110M100 60V110M130 60V110M160 60V110M190 60V110M220 60V110M250 60V110" stroke-width="1" />
+              <path d="M60 110V210M90 110V210M230 110V210M260 110V210" />
+              <path d="M110 210V140H120V130H130V122H190V130H200V140H210V210" />
+              <path d="M130 210V150H190V210" stroke-width="1" />
+              <path d="M120 40H200V60M120 40V60M140 40V25H180V40" />
+            </g>
+            <rect x="152" y="160" width="16" height="16" fill="#D62828" stroke="#141414" stroke-width="2" />
+            <g stroke="#141414" stroke-width="1" fill="none">
+              <path d="M40 226H280M40 222V230M280 222V230" />
+              <path d="M300 60V210M296 60H304M296 210H304" />
+            </g>
+            <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="8" font-weight="700" fill="#141414" letter-spacing="1">
+              <text x="160" y="238" text-anchor="middle">A</text>
+              <text x="310" y="140" text-anchor="middle">B</text>
+              <text x="20" y="18">FIG. 1 / ELEVATION</text>
+            </g>
+          </svg>
+          <figcaption class="spec-cap">Fig. 1: schematic elevation, not to scale.</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -97,62 +223,62 @@ const rows: { p: string; c: string[] }[] = [
       <h2 class="how-h narrow">One process, from RPC to a query you can trust.</h2>
       <figure class="how-diagram">
         <svg class="pl pl-wide" viewBox="0 0 1080 88" role="img" aria-label="The pipeline: RPC, decode, redb, sealed Parquet, Burrmill, then SQL, HTTP and MCP.">
-          <rect class="pl-node" x="0.5" y="0.5" width="149" height="52" rx="6" />
+          <rect class="pl-node" x="0.5" y="0.5" width="149" height="52" />
           <text class="pl-label" x="75.0" y="32" text-anchor="middle">RPC</text>
           <text class="pl-sub" x="75.0" y="78" text-anchor="middle">your endpoint</text>
           <path class="pl-edge" d="M154 26.5H181" />
           <path class="pl-head" d="M176 22l5 4.5-5 4.5" />
-          <rect class="pl-node" x="186.5" y="0.5" width="149" height="52" rx="6" />
+          <rect class="pl-node" x="186.5" y="0.5" width="149" height="52" />
           <text class="pl-label" x="261.0" y="32" text-anchor="middle">decode</text>
           <text class="pl-sub" x="261.0" y="78" text-anchor="middle">from the ABI</text>
           <path class="pl-edge" d="M340 26.5H367" />
           <path class="pl-head" d="M362 22l5 4.5-5 4.5" />
-          <rect class="pl-node" x="372.5" y="0.5" width="149" height="52" rx="6" />
+          <rect class="pl-node" x="372.5" y="0.5" width="149" height="52" />
           <text class="pl-label" x="447.0" y="32" text-anchor="middle">redb</text>
           <text class="pl-sub" x="447.0" y="78" text-anchor="middle">hot store, at the tip</text>
           <path class="pl-edge" d="M526 26.5H553" />
           <path class="pl-head" d="M548 22l5 4.5-5 4.5" />
-          <rect class="pl-node" x="558.5" y="0.5" width="149" height="52" rx="6" />
+          <rect class="pl-node" x="558.5" y="0.5" width="149" height="52" />
           <text class="pl-label" x="633.0" y="32" text-anchor="middle">sealed Parquet</text>
           <text class="pl-sub" x="633.0" y="78" text-anchor="middle">past finality</text>
           <path class="pl-edge" d="M712 26.5H739" />
           <path class="pl-head" d="M734 22l5 4.5-5 4.5" />
-          <rect class="pl-node" x="744.5" y="0.5" width="149" height="52" rx="6" />
+          <rect class="pl-node" x="744.5" y="0.5" width="149" height="52" />
           <text class="pl-label" x="819.0" y="32" text-anchor="middle">Burrmill</text>
           <text class="pl-sub" x="819.0" y="78" text-anchor="middle">SQL on DataFusion</text>
           <path class="pl-edge" d="M898 26.5H925" />
           <path class="pl-head" d="M920 22l5 4.5-5 4.5" />
-          <rect class="pl-node pl-out" x="930.5" y="0.5" width="149" height="52" rx="6" />
+          <rect class="pl-node pl-out" x="930.5" y="0.5" width="149" height="52" />
           <text class="pl-label" x="1005.0" y="32" text-anchor="middle">SQL · HTTP · MCP</text>
           <text class="pl-sub" x="1005.0" y="78" text-anchor="middle">your app or agent</text>
         </svg>
         <svg class="pl pl-tall" viewBox="0 0 340 419" role="img" aria-label="The pipeline: RPC, decode, redb, sealed Parquet, Burrmill, then SQL, HTTP and MCP.">
-          <rect class="pl-node" x="0.5" y="0.5" width="170" height="47" rx="6" />
+          <rect class="pl-node" x="0.5" y="0.5" width="170" height="47" />
           <text class="pl-label" x="85" y="29" text-anchor="middle">RPC</text>
           <text class="pl-sub" x="186" y="29">your endpoint</text>
           <path class="pl-edge" d="M85.5 51V70" />
           <path class="pl-head" d="M81 65l4.5 5 4.5-5" />
-          <rect class="pl-node" x="0.5" y="74.5" width="170" height="47" rx="6" />
+          <rect class="pl-node" x="0.5" y="74.5" width="170" height="47" />
           <text class="pl-label" x="85" y="103" text-anchor="middle">decode</text>
           <text class="pl-sub" x="186" y="103">from the ABI</text>
           <path class="pl-edge" d="M85.5 125V144" />
           <path class="pl-head" d="M81 139l4.5 5 4.5-5" />
-          <rect class="pl-node" x="0.5" y="148.5" width="170" height="47" rx="6" />
+          <rect class="pl-node" x="0.5" y="148.5" width="170" height="47" />
           <text class="pl-label" x="85" y="177" text-anchor="middle">redb</text>
           <text class="pl-sub" x="186" y="177">hot store, at the tip</text>
           <path class="pl-edge" d="M85.5 199V218" />
           <path class="pl-head" d="M81 213l4.5 5 4.5-5" />
-          <rect class="pl-node" x="0.5" y="222.5" width="170" height="47" rx="6" />
+          <rect class="pl-node" x="0.5" y="222.5" width="170" height="47" />
           <text class="pl-label" x="85" y="251" text-anchor="middle">sealed Parquet</text>
           <text class="pl-sub" x="186" y="251">past finality</text>
           <path class="pl-edge" d="M85.5 273V292" />
           <path class="pl-head" d="M81 287l4.5 5 4.5-5" />
-          <rect class="pl-node" x="0.5" y="296.5" width="170" height="47" rx="6" />
+          <rect class="pl-node" x="0.5" y="296.5" width="170" height="47" />
           <text class="pl-label" x="85" y="325" text-anchor="middle">Burrmill</text>
           <text class="pl-sub" x="186" y="325">SQL on DataFusion</text>
           <path class="pl-edge" d="M85.5 347V366" />
           <path class="pl-head" d="M81 361l4.5 5 4.5-5" />
-          <rect class="pl-node pl-out" x="0.5" y="370.5" width="170" height="47" rx="6" />
+          <rect class="pl-node pl-out" x="0.5" y="370.5" width="170" height="47" />
           <text class="pl-label" x="85" y="399" text-anchor="middle">SQL · HTTP · MCP</text>
           <text class="pl-sub" x="186" y="399">your app or agent</text>
         </svg>
@@ -299,129 +425,168 @@ const rows: { p: string; c: string[] }[] = [
 </Layout>
 
 <style>
-  /* HERO: the copy over a full-bleed machine room, as on /analytics/ */
-  .hero {
-    position: relative; isolation: isolate; overflow: hidden;
-    min-height: calc(100svh - 58px); display: flex; align-items: center;
-    padding-block: clamp(3rem, 7vw, 5rem); border-bottom: 1px solid var(--border);
+  /* HERO: two cells in one slab, ruled in black */
+  .hero { padding-block: clamp(1.5rem, 4vw, 3rem); }
+  .hero-grid {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    border: var(--rule) solid var(--ink); background: var(--ink); gap: var(--rule);
   }
-  .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
-  .hero::after {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(90deg, rgba(23,22,20,0.94) 0%, rgba(23,22,20,0.6) 34%, rgba(23,22,20,0) 60%),
-                linear-gradient(180deg, rgba(23,22,20,0.5) 0%, rgba(23,22,20,0) 20%, rgba(23,22,20,0) 78%, var(--bg) 100%);
+  .hero-grid > * { min-width: 0; }
+  @media (max-width: 62rem) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+  .hero-copy { background: var(--concrete); padding: clamp(1.4rem, 3.5vw, 2.6rem); }
+  .hero-eyebrow { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1.4rem; }
+  .hero-live { font-size: 0.625rem; padding: 0.15rem 0.5rem; }
+  .hero-h { font-size: clamp(2.6rem, 6.4vw, 4.6rem); line-height: 0.94; letter-spacing: 0.005em; }
+  .hero-h-red { color: var(--vermilion-ink); }
+  .hero-rule { height: var(--rule); background: var(--ink); margin: 1.4rem 0 1rem; position: relative; }
+  .hero-rule::after { content: ''; position: absolute; left: 0; top: -5px; width: 4.5rem; height: 13px; background: var(--vermilion); }
+  .hero-kicker { font-family: var(--font-mono); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .hero-sub { margin-top: 0.6rem; font-size: 1rem; line-height: 1.55; max-width: 44ch; color: var(--text); }
+  .hero-ctas { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .hero-copy-btn { font-family: var(--font-mono); }
+  .hero-copy-btn.is-copied { background: var(--term-green); color: var(--ink); }
+  .hero-alt { margin-top: 1.1rem; font-size: 0.8rem; color: var(--text-muted); }
+
+  .hero-term { background: var(--term-bg); color: var(--term-text); display: flex; flex-direction: column; }
+  .qs-bar { display: flex; align-items: stretch; gap: 0.8rem; border-bottom: var(--rule-thin) solid #3A3A3A; }
+  .qs-idx { height: auto; min-height: 2.6rem; font-size: 1.35rem; border: 0; border-right: var(--rule-thin) solid var(--ink); }
+  .qs-title {
+    align-self: center; flex: 1; min-width: 0;
+    font-family: var(--font-mono); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--term-muted);
   }
-  .scan {
-    position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.2;
-    background: repeating-linear-gradient(180deg, transparent 0, transparent 2px, rgba(0,0,0,0.35) 3px, transparent 4px);
+  .qs-copy {
+    flex-shrink: 0; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink); background: var(--ochre); border: 0; border-left: var(--rule-thin) solid var(--ink); padding: 0 1rem; cursor: pointer;
   }
-  @media (max-width: 1100px) {
-    .hero::after { background: linear-gradient(180deg, rgba(23,22,20,0.82) 0%, rgba(23,22,20,0.72) 55%, rgba(23,22,20,0.88) 78%, var(--bg) 100%); }
+  .qs-copy:hover { background: var(--vermilion); color: #FFFFFF; }
+  .qs-copy.is-copied { background: var(--term-green); color: var(--ink); }
+  .qs-body { padding: 1.1rem 1.2rem 1.3rem; font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.7; }
+  .qs-body p { margin: 0; }
+  .qs-cmd { display: flex; gap: 0.6rem; margin-bottom: 0.45rem !important; }
+  .qs-cmd code { background: none; border: 0; padding: 0; color: var(--term-text); font-size: 1em; overflow-wrap: anywhere; }
+  .qs-p { color: var(--ochre); font-weight: 700; flex-shrink: 0; }
+  .qs-out { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px dashed #4A4A4A; color: var(--term-muted); }
+  .qs-label { color: var(--term-red); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.625rem; margin-bottom: 0.4rem !important; }
+  .qs-ok { color: var(--term-green); font-weight: 700; }
+  .qs-time { color: var(--ochre); }
+  .qs-dim { color: var(--term-muted); }
+  .qs-table {
+    margin: 0.7rem 0 0; padding: 0; background: none; color: var(--term-text);
+    font-family: var(--font-mono); font-size: 0.66rem; line-height: 1.55; white-space: pre; overflow-x: auto;
   }
-  /* The scene is drawn for dark, so in the light theme the hero stays a dark band. */
-  :root[data-theme='light'] .hero {
-    --bg: #171614; --bg-code: #1b1a17; --bg-inset: #262420; --border: rgba(255, 255, 255, 0.09); --border-hi: rgba(255, 255, 255, 0.16);
-    --text: #ece9e3; --text-muted: #9c978c; --text-faint: #6e6a61; --accent: #d0704f; --accent-ink: #f2cbbb;
-    --on-accent: #171614; --pale-accent-bg: rgba(208, 112, 79, 0.12);
-    background: var(--bg); color: var(--text); color-scheme: dark;
+  @media (max-width: 540px) { .qs-body { font-size: 0.66rem; padding-inline: 0.8rem; } .qs-table { font-size: 0.6rem; } }
+
+  /* SPECIFICATION */
+  .spec-h { margin-bottom: 1.6rem; }
+  .spec-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: var(--rule) solid var(--ink); background: var(--ink); gap: var(--rule);
   }
-  .hero-inner { position: relative; }
-  .hero-copy { max-width: 56rem; }
-  .hero-eyebrow { margin-bottom: 1.2rem; }
-  .hero h1 { max-width: 13ch; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.03; letter-spacing: -0.04em; }
-  .hero-sub { margin-top: 1.4rem; font-size: 1rem; line-height: 1.6; max-width: 36ch; color: var(--text-muted); }
-  .hero-cta { margin-top: 2rem; max-width: 56rem; }
-  .hero-alt { margin-top: 0.8rem; font-size: 0.889rem; color: var(--text-muted); }
-  .hero-alt code { font-size: 0.82em; }
-  .hero-links { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-  .hero .btn-ghost { background: rgba(23, 22, 20, 0.6); }
+  @media (max-width: 70rem) { .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { .spec-grid { grid-template-columns: minmax(0, 1fr); } }
+  .spec-cell { background: var(--concrete); padding: 1.2rem 1.2rem 1.4rem; min-width: 0; margin: 0; }
+  .spec-cell:nth-child(2) { background: var(--stone); }
+  .spec-head { display: flex; align-items: center; gap: 0.7rem; padding-bottom: 0.9rem; margin-bottom: 0.9rem; border-bottom: var(--rule-thin) solid var(--ink); }
+  .spec-head h3 { font-size: 1.25rem; }
+  .spec-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+  .spec-list li { position: relative; padding-left: 1.1rem; font-size: 0.84rem; line-height: 1.45; }
+  .spec-list li::before { content: ''; position: absolute; left: 0; top: 0.45em; width: 0.5rem; height: 0.5rem; background: var(--ink); }
+  .spec-fig { background: var(--stone); display: flex; flex-direction: column; justify-content: space-between; gap: 0.6rem; }
+  .elev { display: block; width: 100%; height: auto; border: var(--rule-thin) solid var(--ink); background: var(--stone); }
+  .spec-cap { font-family: var(--font-mono); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
 
   /* A REAL RUN */
-  .demo-caption { margin-top: 1rem; font-size: 0.889rem; line-height: 1.6; color: var(--text-muted); max-width: 42rem; }
+  .demo-caption { margin-top: 1rem; font-size: 0.889rem; line-height: 1.6; color: var(--text-muted); max-width: 42rem; padding-left: 0.9rem; border-left: var(--rule) solid var(--vermilion); }
   /* PROOF BAND */
-  .proof { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .proof { padding-block: clamp(2.5rem, 5vw, 4rem); background: var(--stone); }
+  .proof .fd-stat { background: var(--concrete); }
   .proof .fd-stat-s a { white-space: nowrap; }
 
   /* HOW */
   .how-h { margin-bottom: 2.2rem; }
-  .how-diagram { margin: 0 0 2.8rem; }
+  .how-diagram { margin: 0 0 2.8rem; padding: 1.4rem; border: var(--rule) solid var(--ink); background: var(--stone); }
   .pl { display: block; width: 100%; height: auto; overflow: visible; }
   .pl-tall { display: none; max-width: 22rem; }
   @media (max-width: 60rem) { .pl-wide { display: none; } .pl-tall { display: block; } }
-  .pl-node { fill: var(--bg-code); stroke: var(--border-hi); stroke-width: 1; }
-  .pl-out { stroke: var(--accent); }
-  .pl-edge, .pl-head { fill: none; stroke: var(--accent); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
-  .pl-label { fill: var(--text); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.02em; }
+  .pl-node { fill: var(--concrete); stroke: var(--ink); stroke-width: 2; }
+  .pl-out { fill: var(--vermilion); }
+  .pl-out + .pl-label { fill: #FFFFFF; }
+  .pl-edge, .pl-head { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+  .pl-label { fill: var(--ink); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
   .pl-sub { fill: var(--text-muted); font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.04em; }
-  .how-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 2.5rem; }
+  .how-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rule); background: var(--ink); border: var(--rule) solid var(--ink); }
+  .how-cols > div { background: var(--concrete); padding: 1.2rem; }
   .how-cols h3 { margin-bottom: 0.6rem; }
   .how-cols p { color: var(--text-muted); font-size: 0.889rem; }
-  @media (max-width: 46rem) { .how-cols { grid-template-columns: 1fr; gap: 1.8rem; } }
-  .how-foot { margin-top: 2.4rem; color: var(--text-muted); font-size: 0.889rem; }
+  @media (max-width: 46rem) { .how-cols { grid-template-columns: minmax(0, 1fr); } }
+  .how-foot { margin-top: 1.6rem; color: var(--text-muted); font-size: 0.889rem; }
 
   /* DOORS */
   .doors-h { margin-bottom: 2rem; }
-  .doors-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-  .door { display: block; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.3rem; transition: border-color 0.16s var(--ease); }
-  .door:hover { border-color: var(--border-hi); text-decoration: none; }
+  .doors-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rule); background: var(--ink); border: var(--rule) solid var(--ink); }
+  .door { display: block; background: var(--concrete); padding: 1.2rem 1.3rem; color: var(--text); }
+  .door:hover { background: var(--ink); color: var(--concrete); text-decoration: none; }
+  .door:hover p, .door:hover .door-k { color: var(--concrete); }
   .door-k {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
+    font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; letter-spacing: 0.02em;
     text-transform: uppercase; color: var(--accent);
   }
   .door p { margin-top: 0.5rem; color: var(--text-muted); font-size: 0.889rem; }
   .doors-link { margin-top: 1.4rem; font-size: 0.75rem; }
-  .doors-link a { font-family: 'JetBrains Mono', monospace; }
-  @media (max-width: 44rem) { .doors-grid { grid-template-columns: 1fr; } }
+  .doors-link a { font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  @media (max-width: 44rem) { .doors-grid { grid-template-columns: minmax(0, 1fr); } }
 
   /* COMPARE */
+  .compare { background: var(--stone); }
   .compare h2 { margin-bottom: 2rem; }
-  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .table-scroll { overflow-x: auto; border: var(--rule) solid var(--ink); background: var(--concrete); }
   .ctable { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
-  .ctable th, .ctable td { text-align: left; padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); }
-  .ctable thead th { font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 500; }
+  .ctable th, .ctable td { text-align: left; padding: 0.85rem 1rem; border-bottom: var(--rule-thin) solid var(--ink); border-right: 1px solid var(--ink); vertical-align: top; color: var(--text); }
+  .ctable th:last-child, .ctable td:last-child { border-right: 0; }
+  .ctable thead th { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--concrete); background: var(--ink); font-weight: 700; }
   .ctable tbody tr:last-child th, .ctable tbody tr:last-child td { border-bottom: 0; }
-  .ctable .ct-feature { color: var(--text-muted); font-weight: 500; }
-  .ct-us { background: var(--pale-blue-bg); }
-  thead .ct-us { color: var(--accent-ink); font-weight: 600; }
+  .ctable .ct-feature { color: var(--text); font-weight: 700; }
+  .ct-us { background: var(--pale-accent-bg); font-weight: 700; }
+  thead .ct-us { color: #FFFFFF; background: var(--vermilion) !important; }
   .compare-foot { margin-top: 1.2rem; font-size: 0.889rem; color: var(--text-muted); max-width: 72ch; }
-  /* Phones: each row stacks as a label line, then one line per product, so a cell is
-     never narrower than its longest word and nothing splits mid-word. */
   @media (max-width: 540px) {
     .ctable thead { display: none; }
-    .ctable tr { display: block; border-bottom: 1px solid var(--border); }
+    .ctable tr { display: block; border-bottom: var(--rule-thin) solid var(--ink); }
     .ctable tbody tr:last-child { border-bottom: 0; }
-    .ctable th, .ctable td { display: block; padding: 0.6rem 0.85rem; border-bottom: 0; }
+    .ctable th, .ctable td { display: block; padding: 0.6rem 0.85rem; border-bottom: 0; border-right: 0; }
     .ctable tbody th { padding-bottom: 0.2rem; }
     .ctable td { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.6rem; padding-top: 0.3rem; padding-bottom: 0.3rem; }
-    .ctable td::before { content: attr(data-label); font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); padding-top: 0.15rem; }
+    .ctable td::before { content: attr(data-label); font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); padding-top: 0.15rem; }
   }
 
   /* TEASER */
   .teaser-inner {
-    background: var(--bg-elev); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: clamp(1.6rem, 4vw, 2.6rem);
+    background: var(--ink); color: var(--concrete); border: var(--rule) solid var(--ink);
+    padding: clamp(1.6rem, 4vw, 2.6rem); border-left: 1.2rem solid var(--vermilion);
   }
-  .teaser-h { margin-bottom: 0.9rem; max-width: 20ch; }
-  .teaser-copy { color: var(--text-muted); font-size: 0.889rem; max-width: 52ch; }
-  .teaser-btn { margin-top: 1.4rem; }
+  .teaser-h { margin-bottom: 0.9rem; max-width: 20ch; color: var(--concrete); }
+  .teaser-copy { color: var(--concrete); font-size: 0.889rem; max-width: 52ch; }
+  .teaser-btn { margin-top: 1.4rem; color: var(--concrete); border-color: var(--concrete); }
+  .teaser-btn:hover { background: var(--concrete); color: var(--ink); }
 
   /* AI */
   .ai h2 { margin-bottom: 2rem; }
-  .ai-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .ai-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--rule); background: var(--ink); border: var(--rule) solid var(--ink); }
+  .ai-cols .ai-card { border: 0; background: var(--concrete); }
+  .ai-cols .ai-card + .ai-card { background: var(--stone); }
   .ai-kicker {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--accent);
+    font-family: var(--font-mono); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: #FFFFFF; background: var(--vermilion); padding: 0.2rem 0.5rem;
   }
   .ai-list { margin: 1rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
   .ai-list li { color: var(--text-muted); font-size: 0.889rem; padding-left: 1.3rem; position: relative; }
-  .ai-list li::before { content: '↳'; position: absolute; left: 0; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
-  @media (max-width: 44rem) { .ai-cols { grid-template-columns: 1fr; } }
+  .ai-list li::before { content: '\25A0'; position: absolute; left: 0; color: var(--ink); font-size: 0.7em; top: 0.25em; }
+  @media (max-width: 44rem) { .ai-cols { grid-template-columns: minmax(0, 1fr); } }
 
   /* CLOSE */
-  .close { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
+  .close { padding-block: clamp(3.5rem, 7vw, 5.5rem); background: var(--stone); }
   .close-inner { text-align: center; max-width: 56rem; }
   .close-inner h2 { margin-bottom: 1.8rem; }
   .close-inner :global(.copyblock) { text-align: left; }
   .close-alt { margin-top: 1rem; font-size: 0.889rem; color: var(--text-muted); }
 </style>
-

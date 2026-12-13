@@ -138,7 +138,7 @@ FROM read_parquet('${base}/494ce630fa704ee504e6cdfb8f732c66d585843face32fbbc6b7b
     margin-bottom: 2rem; max-width: 62ch;
   }
   code {
-    background: var(--bg-inset); border: 1px solid var(--border);
+    background: var(--bg-inset); border: var(--rule-thin) solid var(--border);
     border-radius: var(--radius-sm); padding: 0.05rem 0.35rem; font-size: 0.85em;
   }
   .pending {
@@ -148,7 +148,7 @@ FROM read_parquet('${base}/494ce630fa704ee504e6cdfb8f732c66d585843face32fbbc6b7b
     color: var(--text-muted); font-size: 0.875rem; line-height: 1.6; max-width: 70ch;
   }
   .how {
-    border: 1px solid var(--border); border-radius: var(--radius);
+    border: var(--rule-thin) solid var(--border); border-radius: var(--radius);
     background: var(--bg-elev); padding: 1.4rem 1.5rem; margin-bottom: 2.5rem;
   }
   .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 1.2rem; }
@@ -163,7 +163,7 @@ FROM read_parquet('${base}/494ce630fa704ee504e6cdfb8f732c66d585843face32fbbc6b7b
     display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); gap: 1rem;
   }
   .nest {
-    border: 1px solid var(--border); border-radius: var(--radius);
+    border: var(--rule-thin) solid var(--border); border-radius: var(--radius);
     background: var(--bg-elev); padding: 1.2rem 1.25rem 1.3rem;
     display: flex; flex-direction: column; scroll-margin-top: 74px;
     transition: border-color 0.18s var(--ease);
@@ -174,7 +174,7 @@ FROM read_parquet('${base}/494ce630fa704ee504e6cdfb8f732c66d585843face32fbbc6b7b
   .badge {
     flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 0.625rem;
     letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 0.18rem 0.5rem; border-radius: 9999px; border: 1px solid transparent;
+    padding: 0.18rem 0.5rem; border-radius: 0; border: 1px solid transparent;
   }
   .status--available { color: var(--ok); background: var(--pale-green-bg); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
   .status--planned { color: var(--text-muted); border-color: var(--border); }

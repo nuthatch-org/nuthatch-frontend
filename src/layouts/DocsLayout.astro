@@ -124,7 +124,7 @@ const groups = DOCS_GROUPS.map((g) => ({
   .prose :global(blockquote) {
     margin: 1.5rem 0; padding: 0.6rem 0 0.6rem 1.1rem;
     border-left: 3px solid var(--rust); color: var(--text-muted); background: var(--pale-rust-bg);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    border-radius: 0;
   }
   .prose :global(blockquote p) { margin-bottom: 0.4rem; }
   .prose :global(blockquote p:last-child) { margin-bottom: 0; }
@@ -133,10 +133,10 @@ const groups = DOCS_GROUPS.map((g) => ({
   .prose :global(th) { color: var(--text); font-weight: 600; white-space: nowrap; }
   .prose :global(code) {
     font-family: 'JetBrains Mono', monospace; font-size: 0.86em;
-    background: color-mix(in srgb, var(--text) 8%, transparent); padding: 0.12em 0.36em; border-radius: 5px;
+    background: color-mix(in srgb, var(--text) 8%, transparent); padding: 0.12em 0.36em; border-radius: 0;
   }
   .prose :global(pre) {
-    background: var(--bg-code, #1b1a17); border: 1px solid var(--border); border-radius: var(--radius, 10px);
+    background: var(--bg-code, #1b1a17); border: var(--rule-thin) solid var(--border); border-radius: var(--radius, 0);
     padding: 1rem 1.1rem; overflow-x: auto; margin: 0 0 1.5rem; font-size: 0.75rem; line-height: 1.6;
   }
   .prose :global(pre code) { background: none; padding: 0; border-radius: 0; font-size: inherit; }
@@ -146,7 +146,7 @@ const groups = DOCS_GROUPS.map((g) => ({
     .docs-grid { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
     .docs-nav {
       position: static; max-height: none; overflow: visible;
-      border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev);
+      border: var(--rule-thin) solid var(--border); border-radius: var(--radius); background: var(--bg-elev);
     }
     .docs-nav:not([open]) > nav { display: none; }
     .docs-nav > summary {

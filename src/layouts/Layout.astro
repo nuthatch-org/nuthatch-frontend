@@ -9,7 +9,7 @@ interface Props {
   title?: string;
   description?: string;
   path?: string;
-  /** Dim machine parts drifting in the margins: marketing pages only, never pages for reading. */
+  /** Kept for the pages that pass it; the concrete theme draws no ambient scenery. */
   ambient?: boolean;
   /** The page's .md twin, linked as rel=alternate for agents (#2980). */
   markdown?: string;
@@ -26,7 +26,7 @@ const canonical = new URL(path, site).href;
 const ogImage = new URL('/og.png', site).href;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -34,8 +34,8 @@ const ogImage = new URL('/og.png', site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#171614" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#141414" />
 
     <!-- Open Graph. The card image is self-hosted on our own domain - still
          no CDN, no third party, nothing phoning home. -->
@@ -55,7 +55,7 @@ const ogImage = new URL('/og.png', site).href;
     <meta name="twitter:image" content={ogImage} />
 
     <!-- Self-hosted fonts, preloaded. No CDN, no Google Fonts, no phone-home. -->
-    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/oswald.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin />
 
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
@@ -64,30 +64,8 @@ const ogImage = new URL('/og.png', site).href;
     <!-- Vercel Web Analytics: cookieless page views, script and beacon both on this origin. -->
     <Analytics />
 
-    <!-- Theme persistence: the one thing a pure-CSS toggle can't do across page loads. Reads a local
-         preference and applies it before paint (no flash). No network, no third party - just a
-         localStorage read/write. -->
-    <script is:inline>
-      (function () {
-        var root = document.documentElement;
-        try {
-          if (localStorage.getItem('theme') === 'light') root.setAttribute('data-theme', 'light');
-        } catch (e) {}
-        document.addEventListener('DOMContentLoaded', function () {
-          var cb = document.getElementById('theme-toggle');
-          if (!cb) return;
-          cb.checked = root.getAttribute('data-theme') === 'light';
-          cb.addEventListener('change', function () {
-            var light = cb.checked;
-            root.setAttribute('data-theme', light ? 'light' : 'dark');
-            try { localStorage.setItem('theme', light ? 'light' : 'dark'); } catch (e) {}
-          });
-        });
-      })();
-    </script>
   </head>
   <body class={ambient ? 'has-ambient' : undefined}>
-    {ambient && <canvas id="ambient" aria-hidden="true"></canvas>}
     <a href="#main" class="skip">Skip to content</a>
     <Nav />
     <main id="main">
