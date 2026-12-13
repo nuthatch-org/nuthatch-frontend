@@ -2,6 +2,8 @@
 import Layout from '../../layouts/Layout.astro';
 import { twinPath } from '../../lib/markdown-twin';
 import { getCollection, render } from 'astro:content';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -11,6 +13,11 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
+// Each post's social card is drawn by scripts/og/render.mjs into public/og/blog/<slug>.png.
+// A post whose card has not been drawn yet falls back to the generic blog card.
+const postCard = `/og/blog/${post.id}.png`;
+const ogImage = existsSync(join(process.cwd(), 'public', postCard)) ? postCard : '/og/blog-default.png';
+
 const fmt = (d: Date) =>
   d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
@@ -19,6 +26,9 @@ const fmt = (d: Date) =>
   title={`${post.data.title} - Nuthatch`}
   description={post.data.description}
   markdown={twinPath(`/blog/${post.id}`)}
+  ogImage={ogImage}
+  ogImageAlt={`${post.data.title}. Nuthatch blog, nuthatch-indexer.com`}
+  ogType="article"
 >
   <section class="page">
     <article class="wrap post prose">

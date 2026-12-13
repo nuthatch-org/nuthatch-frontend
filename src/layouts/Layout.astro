@@ -13,6 +13,12 @@ interface Props {
   ambient?: boolean;
   /** The page's .md twin, linked as rel=alternate for agents (#2980). */
   markdown?: string;
+  /** Site-relative path of the 1200x630 PNG social card (scripts/og/render.mjs draws them). */
+  ogImage?: string;
+  /** Alt text for the card. */
+  ogImageAlt?: string;
+  /** og:type: 'article' for blog posts, 'website' everywhere else. */
+  ogType?: 'website' | 'article';
 }
 const {
   title = 'Nuthatch - be your own indexer',
@@ -20,10 +26,13 @@ const {
   path = '/',
   ambient = false,
   markdown,
+  ogImage: ogImagePath = '/og/brutalist-default.png',
+  ogImageAlt = 'Nuthatch: local SQL, zero Docker, one Rust binary. Be your own indexer.',
+  ogType = 'website',
 } = Astro.props;
 const site = Astro.site ?? 'https://nuthatch-indexer.com';
 const canonical = new URL(path, site).href;
-const ogImage = new URL('/og.png', site).href;
+const ogImage = new URL(ogImagePath, site).href;
 ---
 <!doctype html>
 <html lang="en" data-theme="light">
@@ -39,7 +48,7 @@ const ogImage = new URL('/og.png', site).href;
 
     <!-- Open Graph. The card image is self-hosted on our own domain - still
          no CDN, no third party, nothing phoning home. -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -48,11 +57,12 @@ const ogImage = new URL('/og.png', site).href;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="Nuthatch - be your own indexer. Self-hosted blockchain indexer in one Rust binary." />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <!-- Self-hosted fonts, preloaded. No CDN, no Google Fonts, no phone-home. -->
     <link rel="preload" href="/fonts/oswald.woff2" as="font" type="font/woff2" crossorigin />
