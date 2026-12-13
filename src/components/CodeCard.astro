@@ -10,7 +10,7 @@ interface Props {
 }
 const { code, lang = 'sql', label } = Astro.props;
 ---
-<figure class="codecard">
+<figure class="codecard on-dark">
   <div class="codecard-top">
     {label && <figcaption class="codecard-label">{label}</figcaption>}
     <button class="copyblock-btn codecard-copy" type="button" data-copy={code} aria-label="Copy code">
@@ -28,20 +28,26 @@ const { code, lang = 'sql', label } = Astro.props;
 <style>
   .codecard {
     margin: 0 0 1.4rem;
-    background: var(--bg-code);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    background: var(--term-bg);
+    border: var(--rule) solid var(--ink);
+    border-radius: 0;
     overflow: hidden;
   }
   .codecard-top {
     display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
     padding: 0.5rem 0.6rem 0.5rem 1rem;
-    border-bottom: 1px solid var(--border);
+    border-bottom: var(--rule-thin) solid #3A3A3A;
     min-height: 2.4rem;
   }
   .codecard-label {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--accent);
+    font-family: var(--font-mono); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--ochre);
   }
-  .codecard-copy { flex-shrink: 0; margin-left: auto; }
+  .codecard-copy {
+    flex-shrink: 0; margin-left: auto;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--ink); background: var(--ochre); border: 0; padding: 0.35rem 0.7rem; cursor: pointer;
+  }
+  .codecard-copy:hover { background: var(--vermilion); color: #FFFFFF; }
+  .codecard-copy:global(.is-copied) { background: var(--term-green); }
 </style>

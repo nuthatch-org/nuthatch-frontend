@@ -312,12 +312,12 @@ const live = hosted?.live ?? null;
   .fine { font-size: 0.75rem; margin-top: 0.7rem; }
   .events { font-size: 0.75rem; color: var(--text); line-height: 1.7; max-width: 72ch; overflow-wrap: anywhere; margin-bottom: 0.8rem; }
   code {
-    background: var(--bg-inset); border: 1px solid var(--border);
+    background: var(--bg-inset); border: var(--rule-thin) solid var(--border);
     border-radius: var(--radius-sm); padding: 0.05rem 0.35rem; font-size: 0.85em; overflow-wrap: anywhere;
   }
   .status {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); gap: 1rem;
-    border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); padding: 1.1rem 1.25rem;
+    border: var(--rule-thin) solid var(--border); border-radius: var(--radius); background: var(--bg-elev); padding: 1.1rem 1.25rem;
   }
   .cap {
     display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
@@ -332,7 +332,7 @@ const live = hosted?.live ?? null;
     font-weight: 600; font-size: 0.875rem; padding: 0.5rem 1rem; border-radius: var(--radius-sm);
   }
   .btn:hover { filter: brightness(1.08); }
-  .view { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); margin-bottom: 0.5rem; }
+  .view { border: var(--rule-thin) solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); margin-bottom: 0.5rem; }
   .view summary {
     cursor: pointer; padding: 0.55rem 0.9rem; font-size: 0.75rem; color: var(--text);
     display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; justify-content: space-between; overflow-wrap: anywhere;
@@ -340,7 +340,7 @@ const live = hosted?.live ?? null;
   .view-path { color: var(--text-faint); font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem; }
   .view[open] summary { border-bottom: 1px solid var(--border); }
   .view :global(.codecard) { margin: 0; border: 0; border-radius: 0; }
-  .scroll { overflow: auto; max-height: 28rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); }
+  .scroll { overflow: auto; max-height: 28rem; border: var(--rule-thin) solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev); }
   table { border-collapse: collapse; width: 100%; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
   th, td { padding: 0.35rem 0.8rem; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
   th { position: sticky; top: 0; background: var(--bg-inset); color: var(--text-muted); font-weight: 600; }

@@ -191,7 +191,7 @@ const answers: [string, string][] = [
   .block h2, .route h2 { font-size: clamp(1.111rem, 2.6vw, 1.422rem); margin-bottom: 0.9rem; max-width: 30ch; }
   .block p, .route p, .notes p { color: var(--text-muted); font-size: 0.875rem; line-height: 1.68; margin: 0 0 1rem; max-width: 72ch; }
 
-  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin: 1.4rem 0 0.8rem; }
+  .table-scroll { overflow-x: auto; border: var(--rule-thin) solid var(--border); border-radius: var(--radius); margin: 1.4rem 0 0.8rem; }
   .ctable { width: 100%; border-collapse: collapse; min-width: 32rem; font-size: 0.8125rem; }
   .ctable th, .ctable td { text-align: left; padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; width: 50%; color: var(--text); }
   .ctable thead th { font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem; color: var(--text-muted); font-weight: 500; }
@@ -203,7 +203,7 @@ const answers: [string, string][] = [
   .stats {
     margin: 1.6rem 0; display: grid; gap: 1px;
     grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-    background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    background: var(--border); border: var(--rule-thin) solid var(--border); border-radius: var(--radius); overflow: hidden;
   }
   .stats div { background: var(--bg-elev); padding: 1.2rem 1.3rem; }
   .stats dt { font-size: clamp(1.778rem, 4vw, 2.311rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.1; }
