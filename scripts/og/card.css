@@ -167,7 +167,7 @@ body {
 .term-bar {
   display: flex;
   align-items: stretch;
-  border-bottom: 2px solid #3a3a3a;
+  border-block-end: 2px solid #3a3a3a;
   min-height: 56px;
 }
 .term-idx {
@@ -199,7 +199,7 @@ body {
   line-height: 1.5;
 }
 .term-body p {
-  margin-bottom: 12px;
+  margin-block-end: 12px;
 }
 .cmd {
   display: flex;
@@ -245,6 +245,6 @@ body {
 .nw { white-space: nowrap; }
 .cmt { color: var(--term-red); font-weight: 700; }
 .term-body.tight { padding: 20px 24px; line-height: 1.4; }
-.term-body.tight p { margin-bottom: 4px; }
+.term-body.tight p { margin-block-end: 4px; }
 .term-body.tight .gap { margin-top: 14px; }
 .term-body.tight .out { margin-top: 14px; padding-top: 12px; }
