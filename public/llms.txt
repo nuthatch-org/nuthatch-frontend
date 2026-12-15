@@ -143,8 +143,8 @@ https://nuthatch-indexer.com/llms-full.txt. Every command below was run against 
   its own evaluation, keyed on every input it read, and used only when those inputs hash the same, so
   a copy is never stale. A nest that declares none behaves as before.
 - Address history (5.1.0 to 5.7.0): a `nuthatch.toml` with an `[address_history]` table and no
-  `[[contracts]]` watches accounts and serves their history at `GET /api` in Etherscan's shapes, for
-  rotki (https://nuthatch-indexer.com/rotki/). Answers are exact or refused. Ethereum, Optimism,
+  `[[contracts]]` watches accounts and serves their history at `GET /api` in Etherscan's shapes,
+  for compatible clients. Answers are exact or refused. Ethereum, Optimism,
   Base, Arbitrum, Polygon, BNB Chain and Gnosis; several chains behind one `dev --dir`. The deposit
   sweep (`[address_history.sweep]`, 5.4.0) reads each block once for a whole watched set. `nuthatch
   partitions` builds verified block partitions a nest can start from; the Ethereum ones are published
