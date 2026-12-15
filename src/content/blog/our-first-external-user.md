@@ -7,7 +7,7 @@ tags: ["nuthatch", "rpc", "polygon", "reliability", "users"]
 draft: false
 ---
 
-_This week nuthatch got its first external user: an outside builder, someone with no part in the project, running it on their own workload. Within an afternoon they had found a gap in a feature that was merged the same day. This post is about the gap, and about why one person like that is worth more than anything I can test myself._
+_This week nuthatch got its first external user, 孤星: an outside builder, someone with no part in the project, running it on their own workload. Within an afternoon they had found a gap in a feature that was merged the same day. This post is about the gap, and about why one person like that is worth more than anything I can test myself._
 
 ---
 
@@ -67,7 +67,7 @@ nuthatch dev --dir polymarket-nest --bloom-check 2 --rpc=<url>
 
 One real user, running a real workload, found in one afternoon a case our own tests did not cover. I could have written another hundred synthetic benchmarks and not found it, because every one of them would have carried the same assumption I made when I wrote the flag. One real user is worth a hundred synthetic benchmarks.
 
-So, to our first external user: thank you. You verified the binary before trusting it, you ran it against real endpoints, and you told us exactly what broke and where. That is the most useful thing anyone can do for a young tool.
+So, to our first external user, 孤星: thank you. You verified the binary before trusting it, you ran it against real endpoints, and you told us exactly what broke and where. That is the most useful thing anyone can do for a young tool.
 
 If you would like to be the second, start here:
 
