@@ -46,3 +46,7 @@ measured run of the same loop.
 
 `nuthatch doctor --rpc <your Alchemy URL> --address 0xADDR` measures the window your plan actually
 serves before a backfill finds it out, and prints a `--window` to start from.
+
+## Run this on your own contracts
+
+[Install nuthatch](/docs/start/install/), then follow the [Quickstart](/docs/start/quickstart/) with your own contract address and RPC endpoint: `nuthatch init` and `nuthatch dev` read its history once and keep it locally, so your app queries a local copy instead of `eth_getLogs`.
