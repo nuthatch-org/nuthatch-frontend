@@ -278,8 +278,8 @@ operational weight of the tooling, which is an engineering problem.
     sits outside the nest's data identity, and a nest that declares none behaves as before.
 19. **Address history** (RFC-0063, RFC-0064, 5.1.0 to 5.7.0). A `nuthatch.toml` with an
     `[address_history]` table and no `[[contracts]]` watches accounts on its own light cursor and
-    serves their history at `GET /api` in Etherscan's shapes, so rotki can use it as an indexer
-    (https://nuthatch-indexer.com/rotki/). Answers are exact or refused. It covers Ethereum,
+    serves their history at `GET /api` in Etherscan's shapes, for compatible clients.
+    Answers are exact or refused. It covers Ethereum,
     Optimism, Base, Arbitrum, Polygon, BNB Chain and Gnosis, several chains behind one `dev --dir`,
     and proven block proposers on mainnet. The deposit sweep (`[address_history.sweep]`, 5.4.0)
     reads each block once for a whole watched set and delivers incoming transfers as one numbered

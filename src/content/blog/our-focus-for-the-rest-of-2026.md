@@ -7,6 +7,9 @@ tags: ["nuthatch", "roadmap", "hosting", "burrmill", "rotki"]
 draft: false
 ---
 
+> Update, 2026-12-15. Our rotki fork is closed. Please use upstream rotki (https://github.com/rotki/rotki), which is great software. We'll keep contributing upstream, and we're open any time the rotki team wants to revisit a local-indexer idea.
+
+
 I do not have production users yet. There is one public dashboard that reads from a nest we run ourselves, and I do not count that. Nobody has found nuthatch, picked it, and put something they care about on it.
 
 So the rest of 2026 is about getting the first few. This post says how I plan to do that, what I want back, and what else is on the list.
@@ -76,7 +79,7 @@ The MCP server is part of the binary, and nuthatch is listed on the Official MCP
 
 Cursor reads the same repository as a plugin. A version for Anthropic's plugin directory is being prepared.
 
-For rotki, I have a pull request open, [rotki/rotki#13686](https://github.com/rotki/rotki/pull/13686), that adds a self-hosted nuthatch nest as an Ethereum indexer. It is in review. While that is in review, there is an unofficial fork, [rotki-nuthatch](https://github.com/nuthatch-org/rotki-nuthatch). It is a stopgap, and it goes away when rotki fixes the problem upstream, with nuthatch or anything else.
+Our rotki fork is closed. Please use upstream rotki (https://github.com/rotki/rotki), which is great software. We'll keep contributing upstream, and we're open any time the rotki team wants to revisit a local-indexer idea.
 
 The next release is 5.24.0, and it has no date. Three open items are in flight, and none of them has a promise attached.
 

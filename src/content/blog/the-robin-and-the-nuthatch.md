@@ -7,6 +7,9 @@ tags: ["nuthatch", "rotki", "self-hosting", "privacy"]
 draft: false
 ---
 
+> Update, 2026-12-15. Our rotki fork is closed. Please use upstream rotki (https://github.com/rotki/rotki), which is great software. We'll keep contributing upstream, and we're open any time the rotki team wants to revisit a local-indexer idea.
+
+
 rotki's logo is a robin perched on an abacus. The name is short for *Rotkehlchen*, German for the
 European robin, literally "little red throat". Nuthatch is named after a different small European
 garden bird, one that wedges nuts into bark, hacks them open, and hides the surplus in crevices to
@@ -93,7 +96,7 @@ The robin has not yet agreed to share the feeder. My first pull request to rotki
 anyone wanted to review, and Lefteris, rotki's founder, declined it and asked instead for
 a general way to add an indexer. That design is
 [rotki#13372](https://github.com/rotki/rotki/issues/13372), and #13375 is the small first step,
-awaiting review. **Until it merges, you have to run rotki from that branch.**
+which was awaiting review when this post was written. The fork is now closed.
 
 Beyond that:
 
@@ -107,9 +110,6 @@ Beyond that:
   when rotki reads balances. Only your own node makes that nobody's business.
 - A backfill from genesis takes hours rather than minutes, and needs a trace-capable RPC.
 
-## Try it
+## Use upstream rotki
 
-The [rotki page](/rotki) has the config, the commands and the settings, and
-[my earlier post](/blog/running-rotki-on-my-own-indexer/) is the first afternoon I spent with rotki,
-mistakes included. If you run rotki and pay for an explorer key on Base or Gnosis, I would
-particularly like to hear how the nest does on your accounts.
+Please use [upstream rotki](https://github.com/rotki/rotki). The measurements above describe the former integration.

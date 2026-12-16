@@ -7,6 +7,9 @@ tags: ["nuthatch", "rotki", "self-hosting", "privacy"]
 draft: false
 ---
 
+> Update, 2026-12-15. Our rotki fork is closed. Please use upstream rotki (https://github.com/rotki/rotki), which is great software. We'll keep contributing upstream, and we're open any time the rotki team wants to revisit a local-indexer idea.
+
+
 *By this week I had written an integration between nuthatch and rotki, opened the pull request, and
 signed the CLA. I had not, at any point, opened rotki. This is the afternoon I put that right, using
 my own wallet, and wrote down everything that happened, including the parts that went wrong.*
@@ -105,8 +108,6 @@ Two other limits. The integration covers Ethereum mainnet only. Base, where rotk
 most, needs a different discovery path, because hosted Base RPCs cap trace queries at 100 blocks and
 re-execute them; that is the next piece of design. And none of this is in a released rotki yet.
 
-## Try it
+## Use upstream rotki
 
-The setup lives at [nuthatch-indexer.com/rotki](/rotki): one `nuthatch.toml` naming your account, your
-RPC and where history starts, then `nuthatch dev`. Use nuthatch 5.3.2 or later. To use it from rotki
-before the pull request is merged, run rotki from that branch, as above, with Node 24 to hand.
+The integration described above is historical. Please use [upstream rotki](https://github.com/rotki/rotki).
