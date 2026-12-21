@@ -65,6 +65,9 @@ nuthatch dev --detach --wait-rows --backfill 300
 seconds. Without the flag `dev` backfills from the contract's deployment block. For WETH that is millions of blocks, a long backfill on free public endpoints and a job for your own RPC. When a from-deployment backfill is long, `init` prints a
 `nuthatch dev --backfill N` line under its `next:` hint and `dev` logs the span at cold start.
 
+A second `dev` on the same listen address fails with `Address already in use`; it does not
+reconfigure the detached process. Use `nuthatch stop` in the nest directory before restarting it.
+
 ### Bring your own RPC for real backfills
 
 The endpoints a new nest is given are for this try-out. On the bundled mainnet pair, `nuthatch doctor`
@@ -72,13 +75,13 @@ reports `eth_getLogs` windows of 160 blocks (Tenderly) and 80 (mevblocker), and 
 A 300-block window of USDC went over Tenderly's 20,000-log cap, so the same `--backfill 300` that
 finishes for WETH can stall on a busier contract.
 
-Use your own node or a paid endpoint. `NUTHATCH_RPC` replaces the bundled pool. The first `dev` command keeps the
-recent window. The second backfills from the deployment block:
+Use your own node or a paid endpoint. `NUTHATCH_RPC` replaces the bundled pool. The command below keeps the
+recent window. Stop the detached process before changing its RPC. To backfill from deployment instead, start a fresh nest without `--backfill`; an existing nest resumes its cursor:
 
 ```sh
+nuthatch stop
 export NUTHATCH_RPC=https://your-endpoint.example
 nuthatch dev --backfill 300
-nuthatch dev
 ```
 
 From 5.24.2 both `init` and `dev` read `NUTHATCH_RPC`, so the URL stays out of argv, `ps` and shell
@@ -138,7 +141,8 @@ appears in that range - start from `/balances` if you want an address that defin
   its Transfers, no archive node. The shipped views expect `from`, `to` and `value`, so on WETH's
   `src`, `dst` and `wad` you rename the columns first. See [Recipes](/docs/build/recipes/).
 - **An admin UI and metrics** at `/_admin/` and `/metrics`. The admin UI needs a token: `dev` makes
-  one in `.admin-token` and prints the URL with it in the startup log.
+  one in `.admin-token` and logs the file location, not a token-bearing URL. Open
+  `http://127.0.0.1:8288/_admin/?token=<token>` using that local token.
 - **An MCP server** so an agent can drive it offline. See [MCP](/docs/ai/mcp/).
 
 > **Under two minutes.** That's the whole demo - install, `init`, `dev`, query. Everything after this
