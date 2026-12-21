@@ -20,9 +20,10 @@ import Layout from '../../layouts/Layout.astro';
     <div class="row">
       <input id="address" placeholder="0x… a contract verified on Sourcify" spellcheck="false" autocomplete="off">
       <input id="alias" placeholder="alias (optional)" spellcheck="false">
-      <input id="start" placeholder="start block (optional)" inputmode="numeric">
+      <input id="start" placeholder="start block (optional)" inputmode="numeric" aria-label="Start block (optional)" aria-describedby="start-error">
       <button id="add" class="go">Add contract</button>
     </div>
+    <p id="start-error" role="alert" hidden></p>
     <div class="row">
       <label class="faint" for="rpc">RPC</label>
       <input id="rpc" value="https://rpc.mevblocker.io" spellcheck="false">
@@ -74,6 +75,31 @@ import Layout from '../../layouts/Layout.astro';
     </div>
     </div>
   </section>
+  <script is:inline id="start-validation">
+    (function () {
+      var start = document.getElementById("start");
+      var error = document.getElementById("start-error");
+      function validate() {
+        var value = start.value.trim();
+        var valid = value === "" || (/^\d+$/.test(value) && Number.isSafeInteger(Number(value)));
+        error.textContent = valid ? "" : "Enter a non-negative whole block number, or leave this blank.";
+        error.hidden = valid;
+        start.setAttribute("aria-invalid", String(!valid));
+        return valid;
+      }
+      start.addEventListener("input", validate);
+      // Capture runs before the handlers installed by the proxied build.js module.
+      ["add", "index"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function (event) {
+          if (!validate()) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            start.focus();
+          }
+        }, true);
+      });
+    })();
+  </script>
   <script is:inline id="stale-result">
     // A new query empties the old result table at once, so a query that fails (its message is in #qstatus)
     // never sits above the previous query's rows. build.js fills the table again when rows arrive.
@@ -111,6 +137,7 @@ import Layout from '../../layouts/Layout.astro';
   .builder .go:disabled { opacity: 0.5; cursor: progress; }
   .builder .quiet { background: none; border: 1px solid var(--line); border-radius: 0; padding: 6px 10px; cursor: pointer; color: var(--faint); }
   .builder #status { font-size: 0.75rem; color: var(--faint); min-height: 1.5em; }
+  .builder #start-error { color: var(--err); font-size: 0.75rem; }
   .builder #status.err { color: var(--err); }
   .builder #view-check.err { color: var(--err); white-space: pre-wrap; }
   .builder .card { border: 1px solid var(--line); border-radius: 0; background: var(--panel); padding: 10px 12px; margin-bottom: 8px; }
