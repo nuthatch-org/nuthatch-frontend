@@ -1,0 +1,135 @@
+From 8c7bdacaec0f2fba4ce80853ce26ea91fc7763ab Mon Sep 17 00:00:00 2001
+From: neriumpete <pavlovskipetko@protonmail.com>
+Date: Wed, 23 Dec 2026 01:27:55 +0200
+Subject: [PATCH] Builder: refuse an eventless nest before it asks for the
+ whole chain's logs
+
+---
+ bench/eventless.test.mjs | 85 ++++++++++++++++++++++++++++++++++++++++
+ bench/finality-test.mjs  |  2 +-
+ web/play/tail.js         |  4 ++
+ 3 files changed, 90 insertions(+), 1 deletion(-)
+ create mode 100644 bench/eventless.test.mjs
+
+diff --git a/bench/eventless.test.mjs b/bench/eventless.test.mjs
+new file mode 100644
+index 0000000..67ee8c2
+--- /dev/null
++++ b/bench/eventless.test.mjs
+@@ -0,0 +1,85 @@
++// A nest that decodes no event must never ask for logs: its filter's empty arrays are wildcards to a
++// node. Run scripts/build.sh first, then `node --test bench/eventless.test.mjs`.
++// REQUEST_LOG=<file> appends every request both stub RPCs were sent.
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { appendFileSync, readFileSync } from "node:fs";
++import { createRequire } from "node:module";
++import { backfill, headRows } from "../web/play/index-it.js";
++import { stub, FROM, TO, ADDRESS } from "./stub-rpc.mjs";
++
++const w = createRequire(import.meta.url)("../pkg/node/burrmill_wasm.js");
++const { input } = JSON.parse(readFileSync(new URL("../src/fixtures/uint64-nest.json", import.meta.url)));
++const abi = input.contracts[0].abi;
++const events = abi.filter((e) => e.type === "event");
++const view = { type: "function", name: "owner", inputs: [], outputs: [{ type: "address" }], stateMutability: "view" };
++const other = { type: "event", name: "Unwanted", anonymous: false, inputs: [] };
++
++// The files the Builder scaffolds for one contract with `abi`, then `events = [...]` written in by hand.
++function nest(abi, selected) {
++  const files = JSON.parse(w.scaffoldNest(JSON.stringify({ ...input, contracts: [{ ...input.contracts[0], abi }] })));
++  if (selected) files["nuthatch.toml"] = files["nuthatch.toml"].replace(/^address = .*$/m, `$&\nevents = ${JSON.stringify(selected)}`);
++  return files;
++}
++
++async function index(name, files) {
++  const [a, b] = [await stub(), await stub()];
++  const sent = [];
++  const real = globalThis.fetch;
++  globalThis.fetch = (url, init) => {
++    const { method, params } = JSON.parse(init.body);
++    sent.push({ rpc: String(url) === a.url ? "first" : "second", method, params });
++    return real(url, init);
++  };
++  let state, error;
++  try {
++    state = await backfill({ w, files, from: FROM, rpc: a.url, second: b.url, ceiling: TO, store: new Map() });
++    await headRows({ decoder: state.decoder, rpc: a.url, after: state.sealedTo });
++  } catch (e) {
++    error = e;
++  } finally {
++    globalThis.fetch = real;
++    a.close();
++    b.close();
++  }
++  const logs = sent.filter((r) => r.method === "eth_getLogs");
++  if (process.env.REQUEST_LOG) {
++    appendFileSync(process.env.REQUEST_LOG, `## ${name}: ${sent.length} requests, ${logs.length} eth_getLogs${error ? `, stopped: ${error.message}` : ""}\n`
++      + sent.map((r) => `${r.rpc} ${r.method} ${JSON.stringify(r.params)}\n`).join("") + "\n");
++  }
++  return { logs, state, error };
++}
++
++const scoped = (logs, topics) => {
++  assert.ok(logs.some((r) => r.rpc === "first") && logs.some((r) => r.rpc === "second"));
++  for (const { params: [f] } of logs) {
++    assert.deepEqual(f.address, [ADDRESS.toLowerCase()]);
++    assert.equal(f.topics[0].length, topics);
++  }
++};
++
++for (const [name, files] of [
++  ["functions-only ABI", () => nest([view])],
++  ["empty event selection: no contracts", () => ({ ...nest([view]), "nuthatch.toml": '[nest]\nname = "none"\n' })],
++  ["empty event selection: anonymous events only", () => nest([view, { ...other, anonymous: true }])],
++]) {
++  test(`${name}: no log request`, async () => {
++    const { logs, error } = await index(name, files());
++    assert.equal(logs.length, 0, JSON.stringify(logs[0]?.params));
++    assert.match(error?.message ?? "", /no events to index/);
++  });
++}
++
++test("one selected event: address-scoped requests for its topic alone", async () => {
++  const { logs, state, error } = await index("one selected event", nest([view, ...events, other], [events[0].name]));
++  assert.equal(error, undefined);
++  assert.ok(state.logs > 0);
++  scoped(logs, 1);
++});
++
++// nuthatch reads `events = []` as no allowlist (RFC-0011), so it must not be taken for an empty selection.
++test("events = [] still means every event, address-scoped", async () => {
++  const { logs, error } = await index("events = [] (every event)", nest([view, ...events, other], []));
++  assert.equal(error, undefined);
++  scoped(logs, events.length + 1);
++});
+diff --git a/bench/finality-test.mjs b/bench/finality-test.mjs
+index 653f1ca..d584a27 100644
+--- a/bench/finality-test.mjs
++++ b/bench/finality-test.mjs
+@@ -124,7 +124,7 @@ serve({ "b.test": { finalized: 200, chain: canonical, logs: good, refuse: (f, t)
+ await assert.rejects(agreedLogs({ b: B, logs: good, times, filter: {}, floor: 100, ceiling: 195 }), /Internal error/);
+ 
+ // The first RPC's fetch, as Index it asks it, narrows the same way.
+-const decoder = { filter: () => "{}", timestamps: () => false, decode: (logs) => JSON.stringify({ rows: {}, logs: JSON.parse(logs).length }) };
++const decoder = { filter: () => '{"address":["0x00000000000000000000000000000000000000aa"],"topics":[["0x01"]]}', timestamps: () => false, decode: (logs) => JSON.stringify({ rows: {}, logs: JSON.parse(logs).length }) };
+ serve({ "a.test": { finalized: 200, chain: canonical, logs: good, refuse: wide(internal) } });
+ const tail = await fetchTail({ rpc: A, decoder, from: 101, to: 200 });
+ assert.equal(tail.raw.length, good.length);
+diff --git a/web/play/tail.js b/web/play/tail.js
+index f262dc8..ee4e27e 100644
+--- a/web/play/tail.js
++++ b/web/play/tail.js
+@@ -202,6 +202,10 @@ export async function headerTimes(rpc, blocks, reached = () => {}) {
+ export async function fetchTail({ rpc, decoder, from, to, chunk = 2000, maxLogs = Infinity, since, stall, reached = () => {}, log = () => {} }) {
+   if (to < from) return { rows: {}, logs: 0, undecoded: 0, removed: 0, checked: 0, from, to };
+   const filter = JSON.parse(decoder.filter());
++  // To a node, an empty address or topic list matches everything: the whole chain's logs.
++  if (!filter.address.length || !filter.topics[0].length) {
++    throw new Error("no events to index: add a contract whose ABI has at least one event you have not filtered out");
++  }
+   const logs = [];
+   let next = from;
+   const ask = spans(chunk, { since, stall });
+-- 
+2.50.1 (Apple Git-155)
+
