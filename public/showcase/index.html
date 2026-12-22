@@ -21,6 +21,7 @@
     <h1 id="title">Loading nest...</h1>
     <p class="lede" id="tagline"></p>
     <div class="status" id="status" aria-live="polite"></div>
+    <a class="pill primary get" href="#yours">Get one for your contract</a>
   </section>
 
   <section class="card agent" id="agent">
@@ -35,6 +36,24 @@
     <p class="muted small" id="mcp-note"></p>
     <h3>Then ask it</h3>
     <ol class="prompts" id="prompts"></ol>
+  </section>
+
+  <section class="card" id="yours">
+    <h2>Get one for your contract</h2>
+    <div class="paths">
+      <div>
+        <a class="pill primary" href="https://nuthatch-indexer.com/hosting">Have us host it, free</a>
+        <p class="muted small">Send the contract address and its chain. You get an endpoint you can query with SQL. No account, no key.</p>
+      </div>
+      <div>
+        <a class="pill" href="https://nuthatch-indexer.com/play/build/">Build it in your browser</a>
+        <p class="muted small">For a contract on Ethereum, Base or Arbitrum One that is verified on Sourcify. Index it and query it in the tab, nothing to install.</p>
+      </div>
+      <div>
+        <a class="pill" href="https://nuthatch-indexer.com/install">Run it yourself</a>
+        <p class="muted small">One binary on your own machine, reading from your own RPC endpoint.</p>
+      </div>
+    </div>
   </section>
 
   <section class="card">
@@ -67,7 +86,7 @@
 </main>
 
 <footer>
-  <p>Served by <a href="https://nuthatch-indexer.com">nuthatch</a>, a self-hosted blockchain indexer in one binary. Want one of these for your contracts? <a href="https://nuthatch-indexer.com">Get in touch</a>.</p>
+  <p>Served by <a href="https://nuthatch-indexer.com">nuthatch</a>, a self-hosted blockchain indexer in one binary. Want one of these for your contracts? <a href="https://nuthatch-indexer.com/hosting">We host it, free</a>.</p>
 </footer>
 <script src="/showcase/app.js"></script>
 </body>

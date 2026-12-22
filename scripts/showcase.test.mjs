@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import vm from 'node:vm';
 
@@ -11,6 +11,17 @@ test('showcase assets resolve from /showcase as well as /showcase/', async () =>
     assert.equal(new URL(ref, 'https://x.test/showcase').pathname, new URL(ref, 'https://x.test/showcase/').pathname, ref);
   }
   assert.match(await file('app.js'), /fetch\("\/showcase\/configs\//);
+});
+
+test('every "get one for your contract" link reaches a page that can deliver one', async () => {
+  const html = await file('index.html');
+  const pages = { '/hosting': 'hosting.astro', '/play/build/': 'play/build.astro', '/install': 'install.astro' };
+  const yours = html.match(/<section class="card" id="yours">([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const paths = [...yours.matchAll(/href="https:\/\/nuthatch-indexer\.com([^"]*)"/g)].map(([, path]) => path);
+  assert.deepEqual(paths, Object.keys(pages));
+  for (const page of Object.values(pages)) await access(new URL(`../src/pages/${page}`, import.meta.url));
+  assert.match(html.match(/<section class="hero">([\s\S]*?)<\/section>/)[1], /href="#yours"/);
+  assert.match(html.match(/<footer>([\s\S]*?)<\/footer>/)[1], /for your contracts\? <a href="https:\/\/nuthatch-indexer\.com\/hosting">/);
 });
 
 test('the MCP command gets break points after / . - and its text stays exact', async () => {
