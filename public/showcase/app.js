@@ -87,13 +87,14 @@ function fmtAmount(s, decimals, dp = 2) {
   return (neg ? "-" : "") + nf.format(whole) + (dp && decimals ? "." + frac.padEnd(dp, "0") : "");
 }
 const shortHex = (h) => (typeof h === "string" && h.length > 16 ? h.slice(0, 8) + "..." + h.slice(-6) : h);
-function ago(ts) {
-  const s = Math.max(0, Math.floor(Date.now() / 1000 - Number(ts)));
-  if (s < 90) return s + "s ago";
-  if (s < 5400) return Math.round(s / 60) + "m ago";
-  if (s < 172800) return Math.round(s / 3600) + "h ago";
-  return Math.round(s / 86400) + "d ago";
+function span(s) {
+  if (s < 90) return s + "s";
+  if (s < 5400) return Math.round(s / 60) + "m";
+  if (s < 172800) return Math.round(s / 3600) + "h";
+  return Math.round(s / 86400) + "d";
 }
+const ago = (ts) => span(Math.max(0, Math.floor(Date.now() / 1000 - Number(ts)))) + " ago";
+const utc = (ts) => new Date(ts * 1000).toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " UTC";
 
 // ---- config: configs/<name>.json overrides what is inferred from /tables
 async function loadConfig() {
@@ -118,26 +119,30 @@ function infer(cfg, tables) {
   ev.amount = ev.amount || (amt && amt.name);
   ev.decimals = ev.decimals ?? 0;
   ev.symbol = ev.symbol || "";
+  // rank by a sum only when it means something: a signed amount nets out, and a guessed column may be an id or a fee
+  const named = cfg.events?.amount || /value|amount|wad|deposit/i.test(ev.amount);
+  const sums = named && user.find((c) => c.name === ev.amount && /^uint/.test(c.sol_type));
+  ev.sum = sums ? numCol(user, sums.name) : null;
   ev.userCols = user;
   ev.hasTs = t.columns.some((c) => c.name === "block_timestamp"); // a nest with block_timestamps = false has none
   return ev;
 }
 
 function defaults(cfg, ev, tables) {
-  const T = qi(ev.table), amountDec = ev.amount && numCol(ev.userCols, ev.amount);
+  const T = qi(ev.table), day = `block_timestamp > (SELECT max(block_timestamp) FROM ${T}) - 86400`;
   const out = Object.assign({}, cfg);
   out.title = cfg.title || nestName;
   out.tagline = cfg.tagline || "A live, queryable index of this nest's contracts.";
   const qs = [{ title: "Latest events", sql: `SELECT * FROM ${T} ORDER BY block_number DESC, log_index DESC LIMIT 20` }];
-  if (ev.from) qs.push({ title: "Top senders, last 24h", sql: `SELECT ${qi(ev.from)}, count(*) AS events${amountDec ? `, sum(${amountDec}) AS total_base_units` : ""} FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY ${amountDec ? "total_base_units" : "events"} DESC LIMIT 10` });
-  qs.push({ title: "Events per hour, last 24h", sql: `SELECT date_trunc('hour', to_timestamp(block_timestamp)) AS hour, count(*) AS events FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY 1` });
+  if (ev.from) qs.push({ title: "Top senders, 24h to the newest event", sql: `SELECT ${qi(ev.from)}, count(*) AS events${ev.sum ? `, sum(${ev.sum}) AS total_base_units` : ""} FROM ${T} WHERE ${day} GROUP BY 1 ORDER BY ${ev.sum ? "total_base_units" : "events"} DESC LIMIT 10` });
+  qs.push({ title: "Events per hour, 24h to the newest event", sql: `SELECT date_trunc('hour', to_timestamp(block_timestamp)) AS hour, count(*) AS events FROM ${T} WHERE ${day} GROUP BY 1 ORDER BY 1` });
   out.queries = cfg.queries || qs;
   const unit = ev.symbol || "units";
   out.prompts = cfg.prompts || [
     `What tables does this nest have, and how many rows are in each?`,
     `Show me the 10 most recent ${ev.table} events in a table.`,
-    ev.from ? `Who were the top 10 addresses by ${ev.from} in the last 24 hours on this nest?` : `How many events per hour in the last 24 hours?`,
-    `How many ${ev.table} events happened per hour over the last 12 hours? Which hour was busiest?`,
+    ev.from ? `Who were the top 10 addresses by ${ev.from} in the 24 hours up to this nest's newest event?` : `How many events per hour in the 24 hours up to the newest event?`,
+    `How many ${ev.table} events happened per hour in the 12 hours up to the newest one? Which hour was busiest?`,
     `What block range does this nest cover, and what is the UTC time of its newest event?`,
   ];
   return out;
@@ -155,7 +160,7 @@ function barChart(target, rows, label) {
   const W = 420, H = 220, L = 40, B = 24, T = 8, n = rows.length;
   const max = Math.max(1, ...rows.map((r) => r.v));
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label });
-  [0, 0.5, 1].forEach((f) => {
+  (max > 1 ? [0, 0.5, 1] : [0, 1]).forEach((f) => {
     const y = T + (H - B - T) * (1 - f);
     svg.append(s("line", { x1: L, x2: W, y1: y, y2: y, stroke: "var(--line)" }), s("text", { x: L - 6, y: y + 4, "text-anchor": "end" }, fmtCompact(max * f)));
   });
@@ -169,7 +174,8 @@ function barChart(target, rows, label) {
   });
   target.replaceChildren(svg);
 }
-const fmtCompact = (v) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(v);
+// one decimal turned a sum of 0.04 into "0"
+const fmtCompact = (v) => new Intl.NumberFormat("en-US", { notation: "compact", ...(Math.abs(v) < 1 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 1 }) }).format(v);
 function hbars(target, rows, label) {
   const rowH = 28, W = 420, L = 128, H = rows.length * rowH + 6;
   const max = Math.max(1, ...rows.map((r) => r.v));
@@ -247,16 +253,19 @@ document.addEventListener("click", async (e) => {
 async function renderStatus() {
   try {
     const r = await getJSON("/ready");
-    const lag = r.lag_blocks, ok = r.ready && !r.stalled && !r.wedged;
+    const lag = r.lag_blocks, age = r.seconds_since_poll, every = r.freshness?.poll_interval_secs;
+    const ok = r.ready && !r.stalled && !r.wedged;
     const chip = (...k) => el("span", { className: "chip" }, ...k);
     $("#status").replaceChildren(
-      chip(el("span", { className: "dot " + (ok ? "ok" : "bad") }), ok ? "Live" : "Not ready"),
-      chip("Tip ", el("b", { textContent: fmtInt(r.tip) })),
+      chip(el("span", { className: "dot " + (ok ? "ok" : "bad") }), ok ? "Ready" : "Not ready"),
+      // tip and lag_blocks date from the last poll, so a lag of 0 says nothing about now
+      ...(age == null ? [] : [chip("Checked the chain ", el("b", { textContent: span(age) + " ago" }), every ? `, every ${span(every)}` : "")]),
       chip("Indexed to ", el("b", { textContent: fmtInt(r.last_block) })),
-      chip("Lag ", el("b", { textContent: fmtInt(lag) + (lag === 1 ? " block" : " blocks") })),
+      ...(lag > 0 ? [chip("Behind at that check ", el("b", { textContent: fmtInt(lag) + (lag === 1 ? " block" : " blocks") }))] : []),
       chip("Sealed to ", el("b", { textContent: fmtInt(r.sealed_through) })),
       chip("nuthatch ", el("b", { textContent: r.version })),
     );
+    return r;
   } catch (e) {
     $("#status").replaceChildren(el("span", { className: "chip err", textContent: "Status unavailable: " + e.message }));
   }
@@ -284,13 +293,28 @@ async function renderCharts(ev) {
     $("#chart-top").textContent = "";
     return;
   }
-  const act = await sql(`SELECT date_trunc('hour', to_timestamp(block_timestamp)) AS t, count(*) AS n FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY 1`, { keep: true });
-  $("#activity-sub").textContent = `${ev.table} events per hour (UTC)`;
-  barChart($("#chart-activity"), act.rows.map((r) => ({ t: r.t.replace("T", " ").replace(":00:00Z", ":00 UTC"), x: r.t.slice(11, 13) + "h", v: Number(r.n) })), "Events per hour");
+  // the window ends at the newest event: a quiet contract has nothing in the last 24 hours
+  const act = await sql(`SELECT date_trunc('hour', to_timestamp(block_timestamp)) AS t, count(*) AS n, max(block_timestamp) AS newest FROM ${T} WHERE block_timestamp > (SELECT max(block_timestamp) FROM ${T}) - 86400 GROUP BY 1 ORDER BY 1`, { keep: true });
+  if (!act.rows.length) {
+    $("#activity-sub").textContent = ev.table;
+    $("#chart-activity").textContent = $("#chart-top").textContent = "No events in this table yet.";
+    return;
+  }
+  const newest = Number(act.rows.at(-1).newest), from = newest - 86400;
+  const windowText = `24 hours to the newest event, ${utc(newest)}`;
+  $("#activity-sub").textContent = `${ev.table} events per hour, ${windowText}`;
+  // the query returns only hours that have events; draw the empty ones too or the axis lies
+  const perHour = new Map(act.rows.map((r) => [Date.parse(r.t) / 3600000, Number(r.n)]));
+  const hours = [];
+  for (let h = Math.floor((from + 1) / 3600); h <= Math.floor(newest / 3600); h++) {
+    const iso = new Date(h * 3600000).toISOString();
+    hours.push({ t: iso.slice(0, 16).replace("T", " ") + " UTC", x: iso.slice(11, 13) + "h", v: perHour.get(h) || 0 });
+  }
+  barChart($("#chart-activity"), hours, "Events per hour");
   if (!ev.from) { $("#chart-top").textContent = "No address column in this table."; return; }
-  const dec = ev.amount ? numCol(ev.userCols, ev.amount) : null;
-  const top = await sql(`SELECT ${qi(ev.from)} AS a, count(*) AS n${dec ? `, sum(${dec}) AS v` : ""} FROM ${T} WHERE block_timestamp > extract(epoch from now()) - 86400 GROUP BY 1 ORDER BY ${dec ? "v" : "n"} DESC LIMIT 8`, { keep: true });
-  $("#top-sub").textContent = dec ? `by total ${ev.symbol || "amount"} sent` : "by number of events";
+  const dec = ev.sum;
+  const top = await sql(`SELECT ${qi(ev.from)} AS a, count(*) AS n${dec ? `, sum(${dec}) AS v` : ""} FROM ${T} WHERE block_timestamp > ${from} GROUP BY 1 ORDER BY ${dec ? "v" : "n"} DESC LIMIT 8`, { keep: true });
+  $("#top-sub").textContent = `${dec ? `By total ${ev.symbol || "amount"} sent` : "By number of events"}, ${windowText}`;
   hbars($("#chart-top"), top.rows.map((r) => {
     const zero = /^0x0+$/.test(r.a);
     // no sum is queried without an amount column, and a queried one can come back null
@@ -301,6 +325,7 @@ async function renderCharts(ev) {
   }), "Top senders");
 }
 
+let drawEvents = () => {};
 async function renderEvents(ev) {
   const cols = ["block_number"].concat(ev.hasTs ? ["block_timestamp"] : []).concat(ev.userCols.map((c) => c.name), ["tx_hash"]);
   const sel = cols.map((c) => {
@@ -313,7 +338,8 @@ async function renderEvents(ev) {
     if (c.sol_type === "address") fmt[c.name] = { fn: shortHex };
     else if (c.name === ev.amount) fmt[c.name] = { num: true, fn: (v) => fmtAmount(v, ev.decimals) + (ev.symbol ? " " + ev.symbol : "") };
   });
-  renderTable($("#events"), cols, res.rows, fmt);
+  drawEvents = () => renderTable($("#events"), cols, res.rows, fmt);
+  drawEvents();
 }
 
 function renderSqlBox(cfg) {
@@ -365,9 +391,13 @@ function renderSqlBox(cfg) {
   guard(renderTables(tables), "#tables tbody");
   guard(renderCharts(ev), "#chart-activity");
   guard(renderEvents(ev), "#events tbody");
-  setInterval(() => {
+  // rows change only when the nest polls; between polls just redraw the ages
+  let drawnPoll;
+  setInterval(async () => {
     if (document.hidden) return;
-    renderStatus();
-    if ($("#live").checked) renderEvents(ev).catch(() => {});
+    const poll = (await renderStatus())?.last_poll_unixtime;
+    if (!$("#live").checked) return;
+    if (poll != null && poll === drawnPoll) return drawEvents();
+    renderEvents(ev).then(() => (drawnPoll = poll), () => {});
   }, 15000);
 })();
