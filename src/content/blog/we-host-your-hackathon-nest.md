@@ -63,12 +63,12 @@ tested. dRPC's public Arc endpoint, which serves 5,120-block windows without com
 
 ## What he got
 
-Two URLs on our Helsinki box, each an HTTP API taking read-only SQL, with `Access-Control-Allow-Origin`
+Two time-limited URLs on our hosting box (since retired after the hackathon), each an HTTP API taking read-only SQL, with `Access-Control-Allow-Origin`
 set so his front end can call them straight from the browser:
 
 ```
-https://hackathon.89.167.109.4.sslip.io/arcaidia-arc/sql?q=SELECT * FROM pending_intents
-https://hackathon.89.167.109.4.sslip.io/arcaidia-sepolia/sql?q=SELECT * FROM protocol_state
+https://<hackathon-host>/arcaidia-arc/sql?q=SELECT * FROM pending_intents
+https://<hackathon-host>/arcaidia-sepolia/sql?q=SELECT * FROM protocol_state
 ```
 
 And a repository, [nuthatch-org/arcaidia-nest](https://github.com/nuthatch-org/arcaidia-nest),
