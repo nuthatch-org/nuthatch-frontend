@@ -17,7 +17,7 @@ The useful unit here is not "SQL", which is a little like advertising a library 
 ```text
 NID: 36d3c71446a56cdb5b90536d3f5f77351b1d92efcca94bc2fd41b1c368e69410
 mode: NAMED
-endpoint: https://nuthatchds.89.167.109.4.sslip.io
+endpoint: https://<retired-beta-endpoint>  # originally hosted on our 2026 beta server (retired)
 ```
 
 That identifier binds the authored inputs which make the index what it is: contract addresses, ABIs, selected events, views, semantics, and the author-sanctioned query surface. A provider is therefore saying something precise:
