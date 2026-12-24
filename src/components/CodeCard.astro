@@ -44,4 +44,13 @@ const { code, lang = 'sql', label } = Astro.props;
     text-transform: uppercase; color: var(--accent);
   }
   .codecard-copy { flex-shrink: 0; margin-left: auto; }
+  .copyblock-btn {
+    font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.02em;
+    color: var(--text-muted);
+    background: none; border: 0; border-left: 1px solid var(--border);
+    padding: 0.35rem 0.5rem 0.35rem 10px; cursor: pointer;
+    transition: color 160ms;
+  }
+  .copyblock-btn:hover { color: var(--accent); }
+  .copyblock-btn.is-copied { color: var(--ok); }
 </style>
