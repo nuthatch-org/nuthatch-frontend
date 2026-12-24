@@ -21,13 +21,13 @@ interface Props {
   ogType?: 'website' | 'article';
 }
 const {
-  title = 'Nuthatch - be your own indexer',
-  description = "Turn an EVM contract's history into a local SQL database. One Rust binary, no Postgres, no subgraph to write, and an MCP server built in.",
+  title = 'Nuthatch - any onchain data you need',
+  description = 'Any onchain data you need, ultrafast local indexing and ready to query by you and your agents 🧡',
   path = '/',
   ambient = false,
   markdown,
   ogImage: ogImagePath = '/og.png',
-  ogImageAlt = 'Nuthatch - be your own indexer. Self-hosted blockchain indexer in one Rust binary.',
+  ogImageAlt = 'Nuthatch. Any onchain data you need, ultrafast local indexing and ready to query by you and your agents 🧡',
   ogType = 'website',
 } = Astro.props;
 const site = Astro.site ?? 'https://nuthatch-indexer.com';

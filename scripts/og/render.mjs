@@ -2,13 +2,14 @@
 // Renders the 1200x630 social cards (og:image / twitter:image) into public/og/.
 //
 //   node scripts/og/render.mjs            every card
-//   node scripts/og/render.mjs <name>...  only these: "blog-default" or a post slug
+//   node scripts/og/render.mjs <name>...  only these: "site", "blog-default" or a post slug
 //
 // Needs a headless Chromium, so it is NOT part of `npm run build`: run it by hand when a post is
 // added or the design changes, and commit the PNGs. It looks for Playwright's headless shell under
 // ~/.cache/ms-playwright; set OG_CHROME to point at any other Chromium binary.
 //
-// Outputs (the site card, public/og.png, is a fixed file that this script does not draw):
+// Outputs:
+//   public/og.png                     the site card, used by every page without its own
 //   public/og/blog-default.png        a generic blog card, the fallback for a post with no card yet
 //   public/og/blog/<slug>.png         one card per published (non-draft) post
 import { execFileSync } from "node:child_process";
@@ -124,6 +125,11 @@ function blogHtml({ title, date, tags, term }) {
 
 function cards() {
   const list = [
+    {
+      name: "site",
+      out: join(ROOT, "public", "og.png"),
+      html: readFileSync(join(HERE, "site.html"), "utf8"),
+    },
     {
       name: "blog-default",
       out: join(OUT, "blog-default.png"),
