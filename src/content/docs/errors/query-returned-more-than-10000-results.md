@@ -87,3 +87,7 @@ writes them all to `schema.json`; `nuthatch sql` with no query opens a prompt wh
 them. The
 [Quickstart](/docs/start/quickstart/) has the whole path, and
 [Troubleshooting](/docs/operate/troubleshooting/) covers a backfill that stalls.
+
+## Run this on your own contracts
+
+[Install nuthatch](/docs/start/install/), then follow the [Quickstart](/docs/start/quickstart/) with your own contract address and RPC endpoint: `nuthatch init` and `nuthatch dev` read its history once and keep it locally, so your app queries a local copy instead of `eth_getLogs`.

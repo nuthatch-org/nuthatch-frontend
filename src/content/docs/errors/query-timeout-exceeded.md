@@ -66,3 +66,7 @@ curl 'http://127.0.0.1:8288/sql?q=SELECT%20count(*)%20FROM%20yourcontract__order
 The table name is the alias `init` chose and the event in snake case, so `OrderFilled` becomes
 `order_filled`; `schema.json` in the nest lists every table. See the [HTTP API](/docs/reference/http-api/) for `/sql` and the per-event routes, and
 [Serving](/docs/operate/serving/) for putting it behind a proxy when the page is public.
+
+## Run this on your own contracts
+
+[Install nuthatch](/docs/start/install/), then follow the [Quickstart](/docs/start/quickstart/) with your own contract address and RPC endpoint: `nuthatch init` and `nuthatch dev` read its history once and keep it locally, so your app queries a local copy instead of `eth_getLogs`.

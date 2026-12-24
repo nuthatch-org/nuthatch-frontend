@@ -80,3 +80,7 @@ no window size gets round it; a backfill from deployment needs an archive endpoi
 `--rpc`. `nuthatch init` finds the deployment block itself, by binary search over `eth_getCode`, so a
 nest starts there rather than at block 0. That search needs old state too: on an endpoint without it,
 `init` prints `deployment block undetected` and asks for `--start-block`.
+
+## Run this on your own contracts
+
+[Install nuthatch](/docs/start/install/), then follow the [Quickstart](/docs/start/quickstart/) with your own contract address and RPC endpoint: `nuthatch init` and `nuthatch dev` read its history once and keep it locally, so your app queries a local copy instead of `eth_getLogs`.

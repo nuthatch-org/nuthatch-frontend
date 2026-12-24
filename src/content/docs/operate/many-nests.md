@@ -248,3 +248,7 @@ machines: a writer pool taking cursor leases, and an independently-scaled servin
 
 It is a trade rather than an upgrade: one runtime on one box is simpler, and that simplicity is the point
 of the embedded path.
+
+## Try it on your own contracts
+
+[Install nuthatch](/docs/start/install/), then run the [Quickstart](/docs/start/quickstart/) against a contract of yours to get one nest running. Once it serves, come back here to host it next to others.
