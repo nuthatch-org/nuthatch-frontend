@@ -3,72 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <link rel="stylesheet" href="card.css" />
-    <style>
-      .main {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      .main.has-term {
-        grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-      }
-      .copy {
-        padding: 30px 34px 28px;
-        display: flex;
-        flex-direction: column;
-      }
-      .title-box {
-        flex: 1;
-        min-height: 0;
-        overflow: hidden;
-      }
-      h1 {
-        font-family: var(--display);
-        font-weight: 700;
-        text-transform: uppercase;
-        font-size: 96px;
-        line-height: 0.96;
-        letter-spacing: 0.005em;
-        text-wrap: balance;
-      }
-      .copy .rule-red {
-        margin: 22px 0 18px;
-        flex-shrink: 0;
-      }
-      .date {
-        font-family: var(--mono);
-        font-weight: 700;
-        font-size: 24px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-      .foot {
-        grid-template-columns: minmax(0, 1fr) auto;
-      }
-      .term-body p {
-        margin-block-end: 8px;
-      }
-      .term-body .gap {
-        margin-top: 18px;
-      }
-    </style>
   </head>
   <body>
-    <div class="slab">
-      <div class="row bar">
-        <div class="cell"><span class="mark">Nuthatch</span></div>
-        <div class="cell">{{STAMPS}}</div>
-        <div class="cell"><span class="domain">nuthatch-indexer.com</span></div>
+    <div class="frame">
+      <div class="bar">
+        <span class="brand"><img src="../../public/favicon.svg" alt="" />nuthatch</span>
+        <div class="tags">{{TAGS}}</div>
       </div>
-      <div class="row main{{MAIN_CLASS}}">
-        <div class="cell copy">
-          <div class="title-box"><h1 id="t">{{TITLE}}</h1></div>
-          <div class="rule-red"></div>
-          <p class="date">{{DATE}}</p>
-        </div>
+      <div class="main{{MAIN_CLASS}}">
+        <div class="title-box"><h1 id="t">{{TITLE}}</h1></div>
         {{TERM}}
       </div>
-      <div class="row foot">
-        <div class="cell sq">Be your own indexer</div>
-        <div class="cell">nuthatch-indexer.com/blog</div>
+      <div class="foot">
+        <span class="date">{{DATE}}</span>
+        <span>nuthatch-indexer.com/blog</span>
       </div>
     </div>
     <script>
@@ -76,7 +24,7 @@
       const fit = () => {
         const h = document.getElementById("t");
         const box = h.parentElement;
-        let size = 96;
+        let size = 88;
         while (
           size > 36 &&
           (box.scrollHeight > box.clientHeight ||

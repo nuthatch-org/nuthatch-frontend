@@ -13,7 +13,7 @@ const tokens = (command.match(/[^\s/]*\/+|[^\s/]+|\s+/g) ?? []).flatMap((t) => t
 // An address or tarball name this long only fits a phone with the whole width to itself.
 const long = tokens.some((t) => !t.space && t.text.length > 30);
 ---
-<div class:list={['copyblock', 'on-dark', `copyblock--${size}`, long && 'copyblock--long']}>
+<div class:list={['copyblock', `copyblock--${size}`, long && 'copyblock--long']}>
   <code class="copyblock-code">
     {prompt && <span class="copyblock-prompt" aria-hidden="true">$</span>}
     <span class="copyblock-text">{tokens.map((t) => t.space ? t.text : <Fragment><span class="copyblock-seg">{t.text}</span><wbr /></Fragment>)}</span>
@@ -27,13 +27,13 @@ const long = tokens.some((t) => !t.space && t.text.length > 30);
   /* Foundry's install line: the command in mono on bg-code, the prompt in brick, "copy" after a hairline. */
   .copyblock {
     display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px;
-    background: var(--term-bg);
-    border: var(--rule) solid var(--ink);
-    border-radius: 0;
+    background: var(--bg-code);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-sm);
     padding: 6px 6px 6px 14px;
     transition: border-color 160ms;
   }
-  .copyblock:hover { border-color: var(--vermilion); }
+  .copyblock:hover { border-color: var(--accent); }
   /* The command wraps and is never clipped; the button drops below when the longest segment leaves it no room. */
   .copyblock-code {
     flex: 1 1 0; min-width: min-content;
@@ -41,7 +41,7 @@ const long = tokens.some((t) => !t.space && t.text.length > 30);
     white-space: normal; background: none;
     font-size: 0.75rem; line-height: 1.85; color: var(--text);
   }
-  :not(pre) > .copyblock-code { padding: 0; border: 0; border-radius: 0; background: none; overflow-wrap: normal; }
+  :not(pre) > .copyblock-code { padding: 0; border-radius: 0; overflow-wrap: normal; }
   .copyblock--lg { padding: 8px 8px 8px 16px; }
   .copyblock--lg .copyblock-code { font-size: 0.889rem; }
   @media (max-width: 540px) {
@@ -54,16 +54,16 @@ const long = tokens.some((t) => !t.space && t.text.length > 30);
     .copyblock--long .copyblock-btn { align-self: flex-end; border-left: 0; }
   }
   .copyblock-seg { white-space: nowrap; }
-  .copyblock-prompt { color: var(--ochre); user-select: none; }
+  .copyblock-prompt { color: var(--accent); user-select: none; }
   .copyblock-text { color: var(--text); }
   .copyblock-btn {
     flex-shrink: 0; margin-left: auto;
-    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
-    color: var(--ink);
-    background: var(--ochre); border: 0;
-    padding: 0.45rem 0.7rem; cursor: pointer;
+    font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.02em;
+    color: var(--text-muted);
+    background: none; border: 0; border-left: 1px solid var(--border);
+    padding: 0.35rem 0.5rem 0.35rem 10px; cursor: pointer;
     transition: color 160ms;
   }
-  .copyblock-btn:hover { background: var(--vermilion); color: #FFFFFF; }
-  .copyblock-btn.is-copied { background: var(--term-green); color: var(--ink); }
+  .copyblock-btn:hover { color: var(--accent); }
+  .copyblock-btn.is-copied { color: var(--ok); }
 </style>
