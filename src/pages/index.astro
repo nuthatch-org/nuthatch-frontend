@@ -80,15 +80,15 @@ const rows: { p: string; c: string[] }[] = [
 
       <h3>Uniswap on Base: LP fees</h3>
       <p class="recipe-note">
-        Swap fees paid into the WETH/USDC 0.05% pool over the last 300 blocks, from its <code>Swap</code> events.
-        For another pool, change the address, the fee rate and the decimals.
+        Liquidity providers' share of swap fees in the WETH/USDC 0.05% pool over about the last hour, from its <code>Swap</code> events.
+        For another pool, change the address, the fee rate, the LP share and the decimals.
       </p>
       <CodeCard code={lpFees} lang="bash" label="uniswap v3 · base" />
 
       <h3>Wallet history: a CSV for your tax tool</h3>
       <p class="recipe-note">
-        One wallet's transactions and token transfers on Gnosis, keyless. Needs <code>jq</code>. Replace
-        <code>0xYourAddress</code>; lower <code>start_block</code> and <code>startblock</code> for more history.
+        One wallet's transactions and token transfers on Gnosis over about a day, keyless. Needs <code>jq</code>. For your own
+        wallet, replace the address; change <code>start_block</code>, <code>startblock</code>, <code>endblock</code> and the wait for another range.
         Incoming transactions that move no value are not listed, and contract wallets get token transfers only.
         Base and BNB Chain work the same way with your own
         <a href="https://github.com/nuthatch-org/nuthatch/tree/v5.25.6/examples/paywalled-chains" rel="noopener">archive RPC with tracing</a>.
