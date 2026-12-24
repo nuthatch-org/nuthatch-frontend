@@ -2,9 +2,19 @@
 import Layout from '../layouts/Layout.astro';
 import CopyBlock from '../components/CopyBlock.astro';
 import Terminal from '../components/Terminal.astro';
+import CodeCard from '../components/CodeCard.astro';
+import { polymarket, lpFees, walletExport } from '../data/recipes';
 import { run } from '../data/transcript';
 
 const GH = 'https://github.com/nuthatch-org/nuthatch';
+
+// Public nests behind the rewrites in vercel.json. Each query is answered live by the nest.
+const live = [
+  { nest: 'sablier-xdc', what: 'Sablier streams on XDC', sql: 'SELECT count(*) AS streams FROM lockup_v2_0__create_lockup_linear_stream' },
+  { nest: 'maverick-v1-bsc', what: 'Maverick V1 swaps on BNB Chain', sql: 'SELECT count(*) AS swaps FROM maverick_pool__swap' },
+  { nest: 'mpamm-monad', what: 'mpAMM swaps on Monad', sql: 'SELECT count(*) AS swaps FROM capricorn_pool__swap' },
+  { nest: 'spendshield-aevum', what: 'SpendShield agent payments', sql: 'SELECT count(*) AS payments FROM spend_shield__agent_paid' },
+].map((n) => ({ ...n, href: `/nests/${n.nest}/sql?q=${encodeURIComponent(n.sql)}` }));
 
 // Cells kept identical to the README's table; the per-event code row is the one /compare loses.
 const cols = ['The Graph', 'Ponder', 'Nuthatch'];
@@ -24,7 +34,7 @@ const rows: { p: string; c: string[] }[] = [
     <div class="wrap hero-inner">
       <div class="hero-copy">
       <p class="hero-eyebrow rise rise-1"><span class="tag">v5.25.6 · MIT OR Apache-2.0</span></p>
-      <h1 class="rise rise-1">Be your own indexer.</h1>
+      <h1 class="rise rise-1">Any onchain data you need, ultrafast local indexing and ready to query by you and your agents 🧡</h1>
       <p class="hero-sub narrow rise rise-2">
         Turn an EVM contract's history into a local SQL database. One Rust binary, no Postgres,
         no subgraph to write, and an MCP server built in.
@@ -42,6 +52,8 @@ const rows: { p: string; c: string[] }[] = [
       </div>
 
       <div class="hero-links rise rise-3">
+        <a class="btn btn-ghost" href="#recipes">Copy a recipe ↓</a>
+        <a class="btn btn-ghost" href="#live">Query live data ↓</a>
         <a class="btn btn-ghost" href={GH} rel="noopener">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           Star on GitHub ↗
@@ -49,6 +61,101 @@ const rows: { p: string; c: string[] }[] = [
       </div>
       </div>
 
+    </div>
+  </section>
+
+  <!-- 1b. RECIPES -->
+  <section class="recipes" id="recipes">
+    <div class="wrap">
+      <p class="section-label">Recipes</p>
+      <h2 class="narrow">Three questions, ready to paste.</h2>
+      <p class="recipes-lede">Install first with the line above. Each recipe starts from an empty directory and stops its nest when it is done.</p>
+
+      <h3>Polymarket: whales and PnL</h3>
+      <p class="recipe-note">
+        Every <code>OrderFilled</code> on the Polymarket exchanges, from bundled public RPCs, no key. It covers the last 300
+        Polygon blocks, so PnL means PnL on those trades, not lifetime profit. Needs <code>git</code>.
+      </p>
+      <CodeCard code={polymarket} lang="bash" label="polymarket · polygon" />
+
+      <h3>Uniswap on Base: LP fees</h3>
+      <p class="recipe-note">
+        Swap fees paid into the WETH/USDC 0.05% pool over the last 300 blocks, from its <code>Swap</code> events.
+        For another pool, change the address, the fee rate and the decimals.
+      </p>
+      <CodeCard code={lpFees} lang="bash" label="uniswap v3 · base" />
+
+      <h3>Wallet history: a CSV for your tax tool</h3>
+      <p class="recipe-note">
+        One wallet's transactions and token transfers on Gnosis, keyless. Needs <code>jq</code>. Replace
+        <code>0xYourAddress</code>; lower <code>start_block</code> and <code>startblock</code> for more history.
+        Incoming transactions that move no value are not listed, and contract wallets get token transfers only.
+        Base and BNB Chain work the same way with your own
+        <a href="https://github.com/nuthatch-org/nuthatch/tree/v5.25.6/examples/paywalled-chains" rel="noopener">archive RPC with tracing</a>.
+      </p>
+      <CodeCard code={walletExport} lang="bash" label="wallet export · gnosis" />
+    </div>
+  </section>
+
+  <!-- 1c. LIVE PROOF -->
+  <section class="live" id="live">
+    <div class="wrap">
+      <p class="section-label">Live public nests</p>
+      <h2 class="narrow">Query real data before you install anything.</h2>
+      <div class="live-grid">
+        {live.map((n) => (
+          <a class="door" href={n.href} rel="nofollow">
+            <span class="door-k">{n.nest} →</span>
+            <p>{n.what}</p>
+            <code class="live-sql">{n.sql}</code>
+          </a>
+        ))}
+      </div>
+      <p class="live-foot">
+        Each card runs that SQL on the nest and returns JSON. <a href="/showcase/">Browse one with charts →</a>
+        &nbsp;·&nbsp; <a href="/nests">All nests →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 1d. AGENTS AND CLAUDE CODE -->
+  <section class="ai" id="ai">
+    <div class="wrap">
+      <p class="section-label">Claude Code and agents</p>
+      <h2 class="narrow">The AI writes the code. It never sits in the data path.</h2>
+      <div class="ai-install">
+        <div>
+          <p class="ai-step">In Claude Code, the plugin adds the skills and the MCP server:</p>
+          <CopyBlock command="/plugin marketplace add nuthatch-org/nuthatch" prompt={false} />
+          <CopyBlock command="/plugin install nuthatch@nuthatch" prompt={false} />
+        </div>
+        <div>
+          <p class="ai-step">Or point Claude Code at a live public nest, with nothing to install:</p>
+          <CopyBlock command="claude mcp add --transport http sablier-xdc https://nuthatch-indexer.com/nests/sablier-xdc/mcp" />
+        </div>
+      </div>
+      <p class="ai-more">
+        Then ask in plain English. The <code>nuthatch-query</code> skill covers tokens on Ethereum and Arbitrum One,
+        and Polymarket on Polygon with your own RPC. <a href="/agents">Set up your agent →</a>
+      </p>
+      <div class="ai-cols">
+        <div class="card ai-card">
+          <span class="ai-kicker">For agents</span>
+          <ul class="ai-list">
+            <li>A built-in MCP server: eight tools on every nest, covering schema discovery, SQL, entity lookup and <code>diff</code>, plus <code>balance</code> and <code>top_balances</code> on a token nest; three resources and two prompts. Flags, exposure and a third prompt appear when the compliance pack is configured.</li>
+            <li>A governed semantic layer: <code>schema</code> serves <em>this</em> nest's meaning, and <code>explain</code> checks a query without running it, returning <code>{'{valid: true}'}</code> or the error with a fix hint.</li>
+            <li>A Claude Code skill an agent uses to <em>drive</em> nuthatch, not just read it.</li>
+          </ul>
+        </div>
+        <div class="card ai-card">
+          <span class="ai-kicker">For you</span>
+          <ul class="ai-list">
+            <li><code>init</code> resolves the ABI and scaffolds the project: config, <code>llms.txt</code>, and that skill.</li>
+            <li>The skill hands the tool the real query surface, so it uses actual endpoints, not guesses.</li>
+            <li>Works fully offline against your local instance.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -261,32 +368,6 @@ const rows: { p: string; c: string[] }[] = [
     </div>
   </section>
 
-  <!-- 6. AI-NATIVE -->
-  <section class="ai" id="ai">
-    <div class="wrap">
-      <p class="section-label">Agents</p>
-      <h2 class="narrow">The AI writes the code. It never sits in the data path.</h2>
-      <div class="ai-cols">
-        <div class="card ai-card">
-          <span class="ai-kicker">For agents</span>
-          <ul class="ai-list">
-            <li>A built-in MCP server: eight tools on every nest, covering schema discovery, SQL, entity lookup and <code>diff</code>, plus <code>balance</code> and <code>top_balances</code> on a token nest; three resources and two prompts. Flags, exposure and a third prompt appear when the compliance pack is configured.</li>
-            <li>A governed semantic layer: <code>schema</code> serves <em>this</em> nest's meaning, and <code>explain</code> checks a query without running it, returning <code>{'{valid: true}'}</code> or the error with a fix hint.</li>
-            <li>A Claude Code skill an agent uses to <em>drive</em> nuthatch, not just read it.</li>
-          </ul>
-        </div>
-        <div class="card ai-card">
-          <span class="ai-kicker">For you</span>
-          <ul class="ai-list">
-            <li><code>init</code> resolves the ABI and scaffolds the project: config, <code>llms.txt</code>, and that skill.</li>
-            <li>The skill hands the tool the real query surface, so it uses actual endpoints, not guesses.</li>
-            <li>Works fully offline against your local instance.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- CLOSING CTA -->
   <section class="close">
     <div class="wrap narrow close-inner">
@@ -328,13 +409,27 @@ const rows: { p: string; c: string[] }[] = [
   .hero-inner { position: relative; }
   .hero-copy { max-width: 56rem; }
   .hero-eyebrow { margin-bottom: 1.2rem; }
-  .hero h1 { max-width: 13ch; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.03; letter-spacing: -0.04em; }
+  .hero h1 { max-width: 24ch; font-size: clamp(1.9rem, 4.2vw, 2.9rem); line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
   .hero-sub { margin-top: 1.4rem; font-size: 1rem; line-height: 1.6; max-width: 36ch; color: var(--text-muted); }
   .hero-cta { margin-top: 2rem; max-width: 56rem; }
   .hero-alt { margin-top: 0.8rem; font-size: 0.889rem; color: var(--text-muted); }
   .hero-alt code { font-size: 0.82em; }
   .hero-links { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
   .hero .btn-ghost { background: rgba(23, 22, 20, 0.6); }
+
+  /* RECIPES */
+  .recipes { padding-block: clamp(3rem, 6vw, 4.5rem) 0; }
+  .recipes-lede { margin-top: 0.8rem; color: var(--text-muted); font-size: 0.889rem; }
+  .recipes h3 { margin: 2.2rem 0 0.5rem; }
+  .recipe-note { margin-bottom: 0.9rem; color: var(--text-muted); font-size: 0.889rem; max-width: 72ch; }
+
+  /* LIVE NESTS */
+  .live h2 { margin-bottom: 2rem; }
+  .live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .live-grid .door { min-width: 0; }
+  .live-sql { display: block; margin-top: 0.8rem; font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
+  .live-foot { margin-top: 1.4rem; font-size: 0.889rem; color: var(--text-muted); }
+  @media (max-width: 44rem) { .live-grid { grid-template-columns: 1fr; } }
 
   /* A REAL RUN */
   .demo-caption { margin-top: 1rem; font-size: 0.889rem; line-height: 1.6; color: var(--text-muted); max-width: 42rem; }
@@ -407,6 +502,12 @@ const rows: { p: string; c: string[] }[] = [
 
   /* AI */
   .ai h2 { margin-bottom: 2rem; }
+  .ai-install { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .ai-install > div { min-width: 0; }
+  .ai-install :global(.copyblock) { margin-bottom: 0.5rem; }
+  .ai-step { margin-bottom: 0.7rem; font-size: 0.889rem; color: var(--text-muted); }
+  .ai-more { margin: 0.8rem 0 2rem; font-size: 0.889rem; color: var(--text-muted); }
+  @media (max-width: 44rem) { .ai-install { grid-template-columns: 1fr; } }
   .ai-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .ai-kicker {
     font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
