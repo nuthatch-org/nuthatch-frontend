@@ -2,14 +2,13 @@
 // Renders the 1200x630 social cards (og:image / twitter:image) into public/og/.
 //
 //   node scripts/og/render.mjs            every card
-//   node scripts/og/render.mjs <name>...  only these: "default", "blog-default", or a post slug
+//   node scripts/og/render.mjs <name>...  only these: "blog-default" or a post slug
 //
 // Needs a headless Chromium, so it is NOT part of `npm run build`: run it by hand when a post is
 // added or the design changes, and commit the PNGs. It looks for Playwright's headless shell under
 // ~/.cache/ms-playwright; set OG_CHROME to point at any other Chromium binary.
 //
-// Outputs:
-//   public/og/brutalist-default.png   the site card, used by every page that does not pass its own
+// Outputs (the site card, public/og.png, is a fixed file that this script does not draw):
 //   public/og/blog-default.png        a generic blog card, the fallback for a post with no card yet
 //   public/og/blog/<slug>.png         one card per published (non-draft) post
 import { execFileSync } from "node:child_process";
@@ -32,14 +31,14 @@ const ROOT = resolve(HERE, "..", "..");
 const BLOG = join(ROOT, "src", "content", "blog");
 const OUT = join(ROOT, "public", "og");
 
-// Posts that get their own terminal panel and stamp instead of the plain blog layout.
+// Posts that get their own terminal panel and tags instead of the plain blog layout.
 const SPECIAL = {
   "our-first-external-user": {
-    stamps: ["red:First external user", "ochre:Blog"],
+    tags: ["First external user", "Blog"],
     term: `
-      <div class="cell term">
-        <div class="term-bar"><span class="term-idx">!</span><span class="term-title" style="text-transform:none">--bloom-check // POLYGON TIP RACE</span></div>
-        <div class="term-body tight">
+      <div class="term">
+        <div class="term-bar"><i></i><i></i><i></i>--bloom-check · Polygon tip race</div>
+        <div class="term-body">
           <p class="cmt">// window [m-1, m], lagging node</p>
           <p><span class="och">block m-1</span> <span class="ok">logs returned</span></p>
           <p><span class="och">block m&nbsp;&nbsp;</span> <span class="bad">silently omitted</span></p>
@@ -48,8 +47,8 @@ const SPECIAL = {
           <p class="gap"><span class="bad">✗ 20 / 61 fills missed</span></p>
           <div class="out">
             <p class="cmt">// the fix, shipped in v5.25.6</p>
-            <p class="hi">check logsBloom for every</p>
-            <p class="hi">zero-log block in [from, to]</p>
+            <p>check logsBloom for every</p>
+            <p>zero-log block in [from, to]</p>
           </div>
         </div>
       </div>`,
@@ -104,27 +103,19 @@ function frontmatter(file) {
 }
 
 const fmtDate = (s) =>
-  new Date(s)
-    .toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    })
-    .toUpperCase();
+  new Date(s).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
-function stampsHtml(list) {
-  return list
-    .map((s) => {
-      const [kind, text] = s.split(/:(.*)/s);
-      return `<span class="stamp stamp--${kind}">${esc(text)}</span>`;
-    })
-    .join("");
-}
-
-function blogHtml({ title, date, stamps, term }) {
+function blogHtml({ title, date, tags, term }) {
   return readFileSync(join(HERE, "blog.html"), "utf8")
-    .replace("{{STAMPS}}", stampsHtml(stamps))
+    .replace(
+      "{{TAGS}}",
+      tags.map((t) => `<span class="tag">${esc(t)}</span>`).join(""),
+    )
     .replace("{{MAIN_CLASS}}", term ? " has-term" : "")
     .replace("{{TITLE}}", esc(title))
     .replace("{{DATE}}", esc(date))
@@ -134,17 +125,12 @@ function blogHtml({ title, date, stamps, term }) {
 function cards() {
   const list = [
     {
-      name: "default",
-      out: join(OUT, "brutalist-default.png"),
-      html: readFileSync(join(HERE, "default.html"), "utf8"),
-    },
-    {
       name: "blog-default",
       out: join(OUT, "blog-default.png"),
       html: blogHtml({
         title: "Notes from building a self-hosted indexer",
-        date: "nuthatch-indexer.com/blog",
-        stamps: ["red:Blog", "ochre:Engineering notes"],
+        date: "Be your own indexer",
+        tags: ["Blog", "Engineering notes"],
       }),
     },
   ];
@@ -161,7 +147,7 @@ function cards() {
       html: blogHtml({
         title: fm.title ?? slug,
         date: fmtDate(fm.date),
-        stamps: special?.stamps ?? ["red:Blog", "ochre:Engineering notes"],
+        tags: special?.tags ?? ["Blog", "Engineering notes"],
         term: special?.term,
       }),
     });

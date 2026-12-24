@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // After `npm run build`: every HTML page in dist/ must point og:image and twitter:image at a
-// 1200x630 PNG that exists in dist/, and no page may still use the retired /og.png card.
+// 1200x630 PNG that exists in dist/.
 //
 //   node scripts/og/check-dist.mjs
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -52,7 +52,6 @@ for (const file of html) {
   if (tw.length !== 1) problems.push(`${rel}: ${tw.length} twitter:image tags`);
   if (og[0] !== tw[0])
     problems.push(`${rel}: og:image and twitter:image differ`);
-  if (/\/og\.png"/.test(src)) problems.push(`${rel}: still references /og.png`);
   for (const url of new Set([...og, ...tw])) {
     if (!url?.startsWith(`${SITE}/`)) {
       problems.push(`${rel}: image URL not absolute on ${SITE}: ${url}`);
@@ -88,5 +87,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  "every og:image / twitter:image exists in dist/ as a 1200x630 PNG; no page uses /og.png.",
+  "every og:image / twitter:image exists in dist/ as a 1200x630 PNG.",
 );

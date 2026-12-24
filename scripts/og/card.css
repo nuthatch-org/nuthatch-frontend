@@ -1,9 +1,9 @@
-/* Shared look for the social cards: the site's concrete theme at 1200x630.
-   Same tokens as src/styles/global.css. Square corners, no shadows, no gradients. */
+/* Shared look for the blog social cards: the Foundry warm brick theme at 1200x630, laid out like
+   public/og.png. Same tokens as src/styles/global.css. */
 @font-face {
-  font-family: "Oswald";
-  src: url("../../public/fonts/oswald.woff2") format("woff2");
-  font-weight: 200 700;
+  font-family: "Space Grotesk";
+  src: url("../../public/fonts/space-grotesk.woff2") format("woff2");
+  font-weight: 300 700;
 }
 @font-face {
   font-family: "JetBrains Mono";
@@ -11,19 +11,18 @@
   font-weight: 400 700;
 }
 :root {
-  --concrete: #d6d3c9;
-  --stone: #e3e0d6;
-  --ink: #141414;
-  --vermilion: #d62828;
-  --vermilion-ink: #a11d1d;
-  --ochre: #d99b26;
-  --term-bg: #111111;
-  --term-text: #eceae2;
-  --term-muted: #a9a69c;
-  --term-red: #f0564c;
-  --term-green: #8bc07a;
-  --rule: 3px;
-  --display: "Oswald", sans-serif;
+  --bg: #171614;
+  --bg-code: #1b1a17;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #ece9e3;
+  --text-muted: #9c978c;
+  --accent: #d0704f;
+  --accent-ink: #f2cbbb;
+  --pale-accent-bg: rgba(208, 112, 79, 0.12);
+  --bad: #e36b6b;
+  --ok: #86b592;
+  --warn: #cdb06a;
+  --sans: "Space Grotesk", sans-serif;
   --mono: "JetBrains Mono", monospace;
 }
 * {
@@ -38,213 +37,141 @@ body {
   overflow: hidden;
 }
 body {
-  background: var(--concrete);
-  color: var(--ink);
-  padding: 30px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  padding: 20px;
   -webkit-font-smoothing: antialiased;
 }
-/* The slab: every cell sits on black, so the gaps draw the 3px rules. */
-.slab {
-  width: 100%;
+.frame {
   height: 100%;
-  display: grid;
-  gap: var(--rule);
-  background: var(--ink);
-  border: var(--rule) solid var(--ink);
-  grid-template-rows: 72px minmax(0, 1fr) 56px;
-}
-.row {
-  display: grid;
-  gap: var(--rule);
-  min-height: 0;
-}
-.cell {
-  background: var(--concrete);
-  min-width: 0;
-  min-height: 0;
-}
-.bar {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-.bar .cell {
-  display: flex;
-  align-items: center;
-  padding: 0 22px;
-  gap: 14px;
-}
-.mark {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 40px;
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-}
-.mark::before {
-  content: "";
-  display: inline-block;
-  width: 22px;
-  height: 22px;
-  margin-right: 14px;
-  background: var(--vermilion);
-  border: 2px solid var(--ink);
-  vertical-align: 2px;
-}
-.domain {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 22px;
-  letter-spacing: 0.04em;
-}
-.stamp {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 20px;
-  line-height: 1;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  padding: 9px 13px;
-  border: 2px solid var(--ink);
-}
-.stamp--red {
-  background: var(--vermilion);
-  color: #ffffff;
-}
-.stamp--ochre {
-  background: var(--ochre);
-  color: var(--ink);
-}
-.stamp--stone {
-  background: var(--stone);
-  color: var(--ink);
-}
-.foot .cell {
-  display: flex;
-  align-items: center;
-  padding: 0 22px;
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.foot .sq::before {
-  content: "\25A0\00A0";
-  color: var(--vermilion);
-}
-.rule-red {
-  height: var(--rule);
-  background: var(--ink);
-  position: relative;
-}
-.rule-red::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -7px;
-  width: 96px;
-  height: 17px;
-  background: var(--vermilion);
-}
-.kicker {
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 26px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-/* The dark terminal panel, as on the homepage hero. */
-.term {
-  background: var(--term-bg);
-  color: var(--term-text);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 48px 60px 34px;
   display: flex;
   flex-direction: column;
 }
-.term-bar {
-  display: flex;
-  align-items: stretch;
-  border-block-end: 2px solid #3a3a3a;
-  min-height: 56px;
-}
-.term-idx {
+.bar,
+.foot {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 60px;
-  font-family: var(--display);
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
   font-weight: 700;
-  font-size: 30px;
-  background: var(--ochre);
-  color: var(--ink);
-  border-right: 2px solid var(--ink);
+  font-size: 38px;
+  letter-spacing: -0.03em;
 }
-.term-title {
-  align-self: center;
-  padding: 0 18px;
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 17px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--term-muted);
+.brand img {
+  width: 60px;
+  height: 60px;
 }
-.term-body {
-  padding: 22px 24px;
-  font-family: var(--mono);
-  font-size: 19px;
-  line-height: 1.5;
-}
-.term-body p {
-  margin-block-end: 12px;
-}
-.cmd {
+.tags {
   display: flex;
   gap: 12px;
 }
-.cmd .p {
-  color: var(--ochre);
-  font-weight: 700;
-  flex-shrink: 0;
+.tag {
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--accent-ink);
+  background: var(--pale-accent-bg);
+  border-radius: 999px;
+  padding: 8px 18px;
+  white-space: nowrap;
 }
-.cmd code {
-  font-family: inherit;
-  overflow-wrap: anywhere;
+.main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 36px;
+  padding: 24px 0 18px;
+}
+.main.has-term {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+.title-box {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+h1 {
+  margin-block: auto;
+  font-weight: 700;
+  font-size: 88px;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.foot {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  font-size: 24px;
+  color: var(--text-muted);
+}
+.foot .date {
+  color: var(--accent);
+}
+/* The terminal panel, as in public/og.png. */
+.term {
+  align-self: center;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-family: var(--mono);
+  font-size: 17px;
+  line-height: 1.3;
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.term-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+.term-bar i:nth-child(2) {
+  background: var(--accent);
+}
+.term-bar i:nth-child(3) {
+  background: var(--ok);
+  margin-right: 10px;
+}
+.term-body {
+  padding: 10px 22px 14px;
+}
+.term-body p {
+  margin-block-end: 2px;
+}
+.term-body .gap {
+  margin-top: 8px;
 }
 .out {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 2px dashed #4a4a4a;
-  color: var(--term-muted);
-}
-.label {
-  color: var(--term-red);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-size: 16px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
 }
 .ok {
-  color: var(--term-green);
-  font-weight: 700;
+  color: var(--ok);
 }
 .bad {
-  color: var(--term-red);
-  font-weight: 700;
+  color: var(--bad);
 }
 .och {
-  color: var(--ochre);
-  font-weight: 700;
+  color: var(--warn);
 }
-.hi {
-  color: var(--term-text);
+.cmt {
+  color: var(--accent);
 }
-.nw { white-space: nowrap; }
-.cmt { color: var(--term-red); font-weight: 700; }
-.term-body.tight { padding: 20px 24px; line-height: 1.4; }
-.term-body.tight p { margin-block-end: 4px; }
-.term-body.tight .gap { margin-top: 14px; }
-.term-body.tight .out { margin-top: 14px; padding-top: 12px; }

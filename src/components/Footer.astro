@@ -3,6 +3,7 @@ import Mark from './Mark.astro';
 ---
 <footer class="foot">
   <div class="wrap">
+    <hr class="divider" />
     <div class="foot-grid">
       <div class="foot-brand">
         <a href="/" class="brand" aria-label="Nuthatch home">
@@ -51,38 +52,26 @@ import Mark from './Mark.astro';
 </footer>
 
 <style>
-  /* The plinth: a black slab under every page, ruled into cells. */
-  .foot { background: var(--ink); color: var(--concrete); padding-block: 0 2rem; border-top: var(--rule) solid var(--ink); }
+  .foot { padding-block: 3rem 2.5rem; }
   .foot-grid {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    border-left: var(--rule-thin) solid #3A3A3A; border-right: var(--rule-thin) solid #3A3A3A;
+    display: flex; flex-wrap: wrap; gap: 2.5rem; justify-content: space-between;
+    padding-top: 2.5rem;
   }
-  .foot-grid > * { padding: 2rem 1.5rem; min-width: 0; }
-  .foot-brand { border-right: var(--rule-thin) solid #3A3A3A; }
-  @media (max-width: 44rem) {
-    .foot-grid { grid-template-columns: 1fr; }
-    .foot-brand { border-right: 0; border-bottom: var(--rule-thin) solid #3A3A3A; }
-  }
-  .brand {
-    display: inline-flex; align-items: center; gap: 0.5rem; color: var(--concrete);
-    font-family: var(--font-display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 1.3rem;
-  }
-  .brand :global(svg) { outline: var(--rule-thin) solid var(--concrete); }
+  .brand { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--text); font-weight: 600; letter-spacing: -0.02em; }
   .brand:hover { text-decoration: none; }
-  .foot-tag { color: var(--concrete); font-family: var(--font-display); text-transform: uppercase; font-size: 1.1rem; letter-spacing: 0.03em; margin-top: 0.8rem; }
-  .foot-follow { display: inline-block; margin-top: 0.8rem; color: var(--term-red); font-size: 0.85rem; }
+  .foot-tag { color: var(--text-muted); font-size: 0.889rem; margin-top: 0.6rem; }
+  .foot-follow { display: inline-block; margin-top: 0.6rem; color: var(--accent); font-size: 0.889rem; }
   .foot-cols { display: flex; gap: 3.5rem; flex-wrap: wrap; }
-  .foot-cols > div { display: flex; flex-direction: column; gap: 0.5rem; }
+  .foot-cols > div { display: flex; flex-direction: column; gap: 0.55rem; }
   .foot-h {
-    align-self: flex-start;
-    font-family: var(--font-mono); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.14em;
-    text-transform: uppercase; color: #FFFFFF; background: var(--vermilion); padding: 0.2rem 0.5rem; margin-bottom: 0.4rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 0.25rem;
   }
-  .foot-cols a { color: var(--concrete); font-size: 0.85rem; }
-  .foot-cols a:hover { color: var(--ochre); text-decoration: underline; }
+  .foot-cols a { color: var(--text-muted); font-size: 0.889rem; }
+  .foot-cols a:hover { color: var(--text); text-decoration: none; }
   .foot-note {
-    margin-top: 0; padding: 1.2rem 1.5rem 0; color: var(--term-muted); font-size: 0.7rem;
-    font-family: var(--font-mono); border-top: var(--rule-thin) solid #3A3A3A;
+    margin-top: 2.5rem; color: var(--text-muted); font-size: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
   }
   .flag { font-family: initial; }
 </style>
