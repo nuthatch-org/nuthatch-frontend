@@ -14,7 +14,11 @@ declared event, which is enough to check a manifest or to build a
 [fallback](/docs/build/subgraph-fallback/) for reads that come straight from events.
 
 Everything below was run on 2026-12-08 with the released `nuthatch 5.25.4` binary, installed with the
-documented one-liner into an empty `HOME`. The numbers come from those runs.
+documented one-liner into an empty `HOME`. The numbers come from those runs, except where a line says 5.25.7.
+
+On 2026-12-26 the install and every `init` were run again with `nuthatch 5.25.7` on macOS (arm64), from an
+empty directory. Nothing that reads the chain was re-measured, so every `dev` timing, row count and
+comparison below is still from 5.25.4.
 
 ## 1. Install
 
@@ -24,9 +28,9 @@ export PATH="$HOME/.local/bin:$PATH"
 nuthatch --version
 ```
 
-The installer downloads the release tarball and checks its SHA-256 before it installs anything. Measured:
-4 s, and `nuthatch 5.25.4`. The installed binary has the same SHA-256 as the one inside the v5.25.4
-release tarball.
+The installer downloads the release tarball and checks its SHA-256 before it installs anything. Measured
+with 5.25.7: 4 s, and `nuthatch 5.25.7` (the same script, saved to a file and run with `sh`). The
+installed binary has the same SHA-256 as the one inside the v5.25.7 release tarball.
 
 ## 2. Get the subgraph
 
@@ -54,7 +58,7 @@ time nuthatch init --from-subgraph lido-subgraph/subgraph.yaml --dir nest
 
 It maps every `dataSource` to a `[[contracts]]` entry, every `template` to a `[[templates]]` entry, vendors
 the ABIs the manifest names and carries each `startBlock` across. It prints one line per contract, then a
-count. On Lido, in 0.15 s:
+count. On Lido, in 0.1 s (5.25.7):
 
 ```text
   ✓ lido_dao                     0xb8ffc3cd6e7cf5a098a1c92f48009765b24088dc  start=11473216  1 event(s)
@@ -197,17 +201,17 @@ nuthatch stop --dir nest
 ## Results on five public subgraphs
 
 All five ran the same steps from a clean `HOME` with `nuthatch 5.25.4`, a single `dev` at a time, on
-Alchemy. "Tables matching" counts every nest table of declared contracts and of factory-created templates
+Alchemy. The `init` column is the exception: 5.25.7 on 2026-12-26. "Tables matching" counts every nest table of declared contracts and of factory-created templates
 against `eth_getLogs` for the same address (or the addresses the factory created inside the window), topic
-and block range. The nest counts are decoded events, not subgraph entities. The install took 4 s once.
+and block range. The nest counts are decoded events, not subgraph entities. The install took 4 s.
 
 | Subgraph | Window (blocks) | `init` | First rows | At tip | Nest rows | Tables matching raw `eth_getLogs` | Not compared |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lido (13 contracts) | 5,000: 26579111-26584111 | 0.15 s | 0.5 s | 2.6 s | 3,424 | 78 of 78 | none |
-| Uniswap v2 (factory, `Pair` template) | 20,000: 26564104-26584104 | 0.36 s | 3.1 s | 7.4 s | 14,114 | 6 of 6 | none |
-| Uniswap v3 (factory, `Pool` template) | 20,000: 26564107-26584108 | 0.24 s | 1.9 s | 5.2 s | 6,829 | 6 of 6 | none |
-| ENS (12 contracts) | 50,000: 26534119-26584123 | 0.14 s | 7.2 s | 52.4 s | 389,827 | 70 of 85 | 15 `ENSv2Registry` template tables: 0 rows in the nest, 1,172 logs on the chain (see below) |
-| Gravity (`graphprotocol/example-subgraph`) | 20,500,000: 6084144-26584150, from before its first event | 0.15 s | 2.0 s | 65.9 s | 92 | 2 of 2 | none |
+| Lido (13 contracts) | 5,000: 26579111-26584111 | 0.1 s | 0.5 s | 2.6 s | 3,424 | 78 of 78 | none |
+| Uniswap v2 (factory, `Pair` template) | 20,000: 26564104-26584104 | 0.1 s | 3.1 s | 7.4 s | 14,114 | 6 of 6 | none |
+| Uniswap v3 (factory, `Pool` template) | 20,000: 26564107-26584108 | 0.1 s | 1.9 s | 5.2 s | 6,829 | 6 of 6 | none |
+| ENS (12 contracts) | 50,000: 26534119-26584123 | 0.1 s | 7.2 s | 52.4 s | 389,827 | 70 of 85 | 15 `ENSv2Registry` template tables: 0 rows in the nest, 1,172 logs on the chain (see below) |
+| Gravity (`graphprotocol/example-subgraph`) | 20,500,000: 6084144-26584150, from before its first event | 0.1 s | 2.0 s | 65.9 s | 92 | 2 of 2 | none |
 
 Times are from the start of `dev`, polled once a second, so "at tip" is good to about a second. The table
 comes from a separate run of the same steps over every table, so its Lido figures differ a little from the
@@ -237,9 +241,10 @@ worked example above: the tip had moved.
   so `--backfill` has to be large enough to reach them. A 100,000-block window indexed no row within 60 s,
   and `dev --wait-rows --wait-timeout 60` exited 11 (a separate run, measured; the default timeout is 300 s). The full-history run in
   the table took 66 s.
-- **Compound v2** (`graphprotocol/compound-v2-subgraph`) failed in `init`:
-  `parsing ABI nest/abis/comptroller.json`, caused by ``duplicate field `self.constructor` ``. I replaced it and it is not
-  in the table.
+- **Compound v2** (`graphprotocol/compound-v2-subgraph`) failed in `init` on 5.25.4:
+  `parsing ABI nest/abis/comptroller.json`, caused by ``duplicate field `self.constructor` ``. I replaced it
+  and it is not in the table. On 5.25.7 `init` succeeds (1 contract, 1 template, 17 tables), but the `cToken`
+  template needs a `[[factories]]` rule you write yourself. It was not indexed or compared.
 
 No table of a declared contract or of a factory rule `init` wired up disagreed with the chain. That says
 the manifest, the ABIs and the start blocks are right for those events. It says nothing about contracts
