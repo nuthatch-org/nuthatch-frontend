@@ -21,14 +21,15 @@ HyperSync, Envio's data service, answers this when a free token is past its life
 Tokens in a paid package do not expire, and free HyperRPC tokens are not affected. A free token that
 expired more than 30 days ago answers `Your token is unknown or pending activation` instead.
 
-Envio's own fixes come first below. Both can be free.
+Envio's own fixes come first below. The new token is free; RPC sync depends on the endpoint you use.
 
 ## Create a new free token
 
 1. Sign in at [envio.dev/app/api-tokens](https://envio.dev/app/api-tokens). For a team, pick the
    organisation in the sidebar.
-2. A free package holds one token at a time, so delete the expired one with the bin icon.
-3. Expand **Free package**, give the token a name, click **Create** and copy it.
+2. Expand **Free package**. A free package holds one token at a time, so delete the expired one with
+   the bin icon.
+3. Give the token a name, click **Create** and copy it.
 4. Put it where the old one was. For HyperIndex that is `.env` at the project root, and then restart
    the indexer:
 
@@ -39,7 +40,9 @@ ENVIO_API_TOKEN=your_new_token
 The limits: the new token also lasts 14 days, and it uses one of your organisation's 5. The rate
 limit is what [Envio's pricing page](https://envio.dev/pricing/hypersync) calls fair use, with no
 number given; going over it answers HTTP 429. Once the 5 are used, HyperSync needs a paid plan.
-**Upgrade to paid** on the free package keeps the same token working, even after it has expired.
+**Upgrade to paid** on the free package keeps the same token working, or starts it working again if
+it had already expired. Buying a separate paid package through **Manage subscriptions** does not
+change the free token: it still expires, and you need a token from the paid package.
 
 ## Sync from your own RPC instead
 
