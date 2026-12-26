@@ -83,7 +83,35 @@ import Layout from '../../layouts/Layout.astro';
       if (run && result) run.addEventListener("click", function () { result.replaceChildren(); }, true);
     })();
   </script>
-  <script is:inline type="module" src="/play/build.js"></script>
+  <script is:inline id="start-block-guard">
+  // build.js parses the start block with Number(...), so text becomes NaN and
+  // is shown as "block NaN" instead of being refused. Refuse a non-empty,
+  // non-numeric value here, before build.js runs, on both ways of adding a
+  // contract: the button and Enter in the start field.
+  (function () {
+    var add = document.getElementById("add");
+    var start = document.getElementById("start");
+    var status = document.getElementById("status");
+    function refuse(event) {
+      var value = start.value.trim();
+      if (value === "" || /^\d+$/.test(value)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (status) {
+        status.textContent = "Start block must be a whole number, or left empty.";
+        status.classList.add("err");
+      }
+      start.focus();
+    }
+    if (add && start) {
+      add.addEventListener("click", refuse, true);
+      start.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") refuse(event);
+      }, true);
+    }
+  })();
+</script>
+<script is:inline type="module" src="/play/build.js"></script>
 </Layout>
 
 <style is:global>
