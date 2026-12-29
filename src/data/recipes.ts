@@ -1,4 +1,4 @@
-// The three homepage recipes, against Nuthatch 5.25.6. The LP fee and wallet export
+// The three homepage recipes, against Nuthatch 5.25.7. The LP fee and wallet export
 // commands track nuthatch-org/nuthatch#3448.
 
 export const polymarket = `nuthatch init --from https://github.com/nuthatch-org/polymarket-nest
@@ -37,8 +37,8 @@ npx -y nuthatch-indexer stop
 cd ..`;
 
 export const walletExport = `mkdir -p ~/history
-curl -fsSL https://codeload.github.com/nuthatch-org/nuthatch/tar.gz/v5.25.6 |
-  tar -xz -C ~/history --strip-components=3 nuthatch-5.25.6/examples/paywalled-chains/gnosis
+curl -fsSL https://codeload.github.com/nuthatch-org/nuthatch/tar.gz/v5.25.7 |
+  tar -xz -C ~/history --strip-components=3 nuthatch-5.25.7/examples/paywalled-chains/gnosis
 echo 'start_block = 49700000' >> ~/history/gnosis/nuthatch.toml
 cd ~/history/gnosis
 npx -y nuthatch-indexer dev --detach --poll-interval 5s

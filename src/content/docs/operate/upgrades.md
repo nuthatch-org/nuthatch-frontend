@@ -2,7 +2,7 @@
 title: "Upgrading a nest"
 description: "The N-1 resync tax, solved by the runtime rather than by a command you have to remember."
 order: 10
-checked: 5.25.6 (2026-12-13)
+checked: 5.25.7 (2026-12-13)
 ---
 
 The N-1 problem is the subgraph resync tax: version N is live, version N+1 needs days of backfill, and
@@ -211,6 +211,10 @@ The opt-in Xatu history source still checks no page checksum on its logs files (
 dataset host as trusted or cross-check with `nuthatch audit chain`.
 
 The [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.6) carry the rest.
+
+### 5.25.7
+
+Single-nest `dev` now checks blooms by default near the chain tip. Pass `--bloom-check 0` to disable these checks. See the [release notes](https://github.com/nuthatch-org/nuthatch/releases/tag/v5.25.7).
 
 ## Upgrading to 5.24
 
