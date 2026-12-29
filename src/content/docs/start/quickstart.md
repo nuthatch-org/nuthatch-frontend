@@ -35,6 +35,8 @@ no API key required for a verified contract.
 
 `init` writes `nuthatch.toml`, `abis/` and the rest into the current directory. Start in an empty one so that does not land in `$HOME`.
 
+Already have an RPC endpoint? `export NUTHATCH_RPC=<your URL>` before `init`. `init` does not write it into `nuthatch.toml`, so keep it set for `dev`.
+
 ```sh
 mkdir weth-nest && cd weth-nest
 nuthatch init 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 --chain mainnet --alias weth
@@ -55,7 +57,8 @@ WETH is a plain contract with no proxy, so `init` has nothing to warn about and 
 ## 3. Run it
 
 `dev` backfills, follows the tip, decodes every declared event, and serves an HTTP API - all in one
-process. It ends by printing `API live on http://127.0.0.1:8288`; try `GET /` and `/metrics` there.
+process. In the foreground it prints `API live on http://127.0.0.1:8288`; with `--detach` (below) it prints
+`nuthatch dev is serving at http://127.0.0.1:8288` and the log path. Try `GET /` and `/metrics` there.
 
 ```sh
 nuthatch dev --detach --wait-rows --backfill 300
@@ -65,21 +68,27 @@ nuthatch dev --detach --wait-rows --backfill 300
 seconds. Without the flag `dev` backfills from the contract's deployment block. For WETH that is millions of blocks, a long backfill on free public endpoints and a job for your own RPC. When a from-deployment backfill is long, `init` prints a
 `nuthatch dev --backfill N` line under its `next:` hint and `dev` logs the span at cold start.
 
+If the command ends with `indexed no row within 300s`, the nest is still running: run `nuthatch stop`, set
+`NUTHATCH_RPC` to your own endpoint, and run the `dev` line again.
+
 ### Bring your own RPC for real backfills
 
 The endpoints a new nest is given are for this try-out. On the bundled mainnet pair, `nuthatch doctor`
-reports `eth_getLogs` windows of 160 blocks (Tenderly) and 80 (mevblocker), and both are rate-limited.
+recommends `--window` 160 (Tenderly) and 80 (mevblocker), and both are rate-limited.
 A 300-block window of USDC went over Tenderly's 20,000-log cap, so the same `--backfill 300` that
 finishes for WETH can stall on a busier contract.
 
-Use your own node or a paid endpoint. `NUTHATCH_RPC` replaces the bundled pool. The first `dev` command keeps the
-recent window. The second backfills from the deployment block:
+Use your own node or a paid endpoint. `NUTHATCH_RPC` replaces the bundled pool. A nest that already has rows
+resumes where it stopped, so to backfill from the deployment block, stop it and remove its indexed data first:
 
 ```sh
+nuthatch stop
 export NUTHATCH_RPC=https://your-endpoint.example
-nuthatch dev --backfill 300
+rm -rf nuthatch.redb segments   # deletes what you have indexed so far
 nuthatch dev
 ```
+
+For WETH that is about 22 million blocks. To keep your rows and carry on from the last one, leave out the `rm` line.
 
 From 5.24.2 both `init` and `dev` read `NUTHATCH_RPC`, so the URL stays out of argv, `ps` and shell
 history. `--rpc https://your-endpoint.example` does the same job as an explicit flag, but it puts the
@@ -138,7 +147,8 @@ appears in that range - start from `/balances` if you want an address that defin
   its Transfers, no archive node. The shipped views expect `from`, `to` and `value`, so on WETH's
   `src`, `dst` and `wad` you rename the columns first. See [Recipes](/docs/build/recipes/).
 - **An admin UI and metrics** at `/_admin/` and `/metrics`. The admin UI needs a token: `dev` makes
-  one in `.admin-token` and prints the URL with it in the startup log.
+  one in `.admin-token`. A foreground `dev` in a terminal prints the URL with the token; a detached run or a
+  log file only names the file, so open `/_admin/?token=` with its contents.
 - **An MCP server** so an agent can drive it offline. See [MCP](/docs/ai/mcp/).
 
 > **Under two minutes.** That's the whole demo - install, `init`, `dev`, query. Everything after this
