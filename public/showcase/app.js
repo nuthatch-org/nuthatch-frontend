@@ -23,8 +23,10 @@ const numCol = (cols, name) => qi(cols.some((c) => c.name === name && /^word/.te
 // ---- theme
 const root = document.documentElement;
 root.dataset.theme = localStorage.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+root.dataset.oliveTheme = root.dataset.theme === 'light' ? 'day' : 'night';
 $("#theme").onclick = () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.oliveTheme = root.dataset.theme === 'light' ? 'day' : 'night';
   localStorage.theme = root.dataset.theme;
 };
 $("#raw-link").href = base + "/nest";

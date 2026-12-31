@@ -386,21 +386,18 @@ const rows: { p: string; c: string[] }[] = [
   .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
   .hero::after {
     content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(90deg, rgba(23,22,20,0.94) 0%, rgba(23,22,20,0.6) 34%, rgba(23,22,20,0) 60%),
-                linear-gradient(180deg, rgba(23,22,20,0.5) 0%, rgba(23,22,20,0) 20%, rgba(23,22,20,0) 78%, var(--bg) 100%);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 60%, transparent) 34%, transparent 60%),
+                linear-gradient(180deg, color-mix(in srgb, var(--bg) 50%, transparent) 0%, transparent 20%, transparent 78%, var(--bg) 100%);
   }
   .scan {
     position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.2;
-    background: repeating-linear-gradient(180deg, transparent 0, transparent 2px, rgba(0,0,0,0.35) 3px, transparent 4px);
+    background: repeating-linear-gradient(180deg, transparent 0, transparent 2px, color-mix(in srgb, var(--shadow) 35%, transparent) 3px, transparent 4px);
   }
   @media (max-width: 1100px) {
-    .hero::after { background: linear-gradient(180deg, rgba(23,22,20,0.82) 0%, rgba(23,22,20,0.72) 55%, rgba(23,22,20,0.88) 78%, var(--bg) 100%); }
+    .hero::after { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 55%, color-mix(in srgb, var(--bg) 88%, transparent) 78%, var(--bg) 100%); }
   }
   /* The scene is drawn for dark, so in the light theme the hero stays a dark band. */
   :root[data-theme='light'] .hero {
-    --bg: #171614; --bg-code: #1b1a17; --bg-inset: #262420; --border: rgba(255, 255, 255, 0.09); --border-hi: rgba(255, 255, 255, 0.16);
-    --text: #ece9e3; --text-muted: #9c978c; --text-faint: #6e6a61; --accent: #d0704f; --accent-ink: #f2cbbb;
-    --on-accent: #171614; --pale-accent-bg: rgba(208, 112, 79, 0.12);
     background: var(--bg); color: var(--text); color-scheme: dark;
   }
   .hero-inner { position: relative; }
@@ -412,7 +409,7 @@ const rows: { p: string; c: string[] }[] = [
   .hero-alt { margin-top: 0.8rem; font-size: 0.889rem; color: var(--text-muted); }
   .hero-alt code { font-size: 0.82em; }
   .hero-links { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
-  .hero .btn-ghost { background: rgba(23, 22, 20, 0.6); }
+  .hero .btn-ghost { background: color-mix(in srgb, var(--bg) 60%, transparent); }
 
   /* RECIPES */
   .recipes { padding-block: clamp(3rem, 6vw, 4.5rem) 0; }
@@ -457,12 +454,12 @@ const rows: { p: string; c: string[] }[] = [
   .door { display: block; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.3rem; transition: border-color 0.16s var(--ease); }
   .door:hover { border-color: var(--border-hi); text-decoration: none; }
   .door-k {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
+    font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.12em;
     text-transform: uppercase; color: var(--accent);
   }
   .door p { margin-top: 0.5rem; color: var(--text-muted); font-size: 0.889rem; }
   .doors-link { margin-top: 1.4rem; font-size: 0.75rem; }
-  .doors-link a { font-family: 'JetBrains Mono', monospace; }
+  .doors-link a { font-family: var(--mono); }
   @media (max-width: 44rem) { .doors-grid { grid-template-columns: 1fr; } }
 
   /* COMPARE */
@@ -470,7 +467,7 @@ const rows: { p: string; c: string[] }[] = [
   .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
   .ctable { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
   .ctable th, .ctable td { text-align: left; padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); }
-  .ctable thead th { font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 500; }
+  .ctable thead th { font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 500; }
   .ctable tbody tr:last-child th, .ctable tbody tr:last-child td { border-bottom: 0; }
   .ctable .ct-feature { color: var(--text-muted); font-weight: 500; }
   .ct-us { background: var(--pale-blue-bg); }
@@ -485,7 +482,7 @@ const rows: { p: string; c: string[] }[] = [
     .ctable th, .ctable td { display: block; padding: 0.6rem 0.85rem; border-bottom: 0; }
     .ctable tbody th { padding-bottom: 0.2rem; }
     .ctable td { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.6rem; padding-top: 0.3rem; padding-bottom: 0.3rem; }
-    .ctable td::before { content: attr(data-label); font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); padding-top: 0.15rem; }
+    .ctable td::before { content: attr(data-label); font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.02em; color: var(--text-muted); padding-top: 0.15rem; }
   }
 
   /* TEASER */
@@ -507,12 +504,12 @@ const rows: { p: string; c: string[] }[] = [
   @media (max-width: 44rem) { .ai-install { grid-template-columns: 1fr; } }
   .ai-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .ai-kicker {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
+    font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.12em;
     text-transform: uppercase; color: var(--accent);
   }
   .ai-list { margin: 1rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
   .ai-list li { color: var(--text-muted); font-size: 0.889rem; padding-left: 1.3rem; position: relative; }
-  .ai-list li::before { content: '↳'; position: absolute; left: 0; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .ai-list li::before { content: '↳'; position: absolute; left: 0; color: var(--accent); font-family: var(--mono); }
   @media (max-width: 44rem) { .ai-cols { grid-template-columns: 1fr; } }
 
   /* CLOSE */
