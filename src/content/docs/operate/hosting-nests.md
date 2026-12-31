@@ -630,3 +630,7 @@ nh -XDELETE 'localhost:8288/_admin/nests/acme/usdc?reclaim=true'
 ```
 
 The same API is documented route by route in the [HTTP API reference](/docs/reference/http-api/).
+
+## Try it on your own contracts
+
+[Install nuthatch](/docs/start/install/), then run the [Quickstart](/docs/start/quickstart/) against a contract of yours to get one nest running. Once it serves, come back here to host it next to others.

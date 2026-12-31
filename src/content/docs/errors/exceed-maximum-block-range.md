@@ -52,18 +52,29 @@ find in the years before it, and on a 2,000-block limit that is thousands of emp
 ## What a nest does
 
 nuthatch reads every message in the table above as a range too large; its test suite holds each of
-them, as answered on the day, to that. A refused window is halved and asked again (split, in a
-`--seal-direct` backfill), and the width that was served becomes the ceiling for the windows after it,
-so the backfill settles at the endpoint's limit without being told it.
+them, as answered on the day, to that. After a refusal, the backfill retries with smaller windows (splitting the range in a
+`--seal-direct` backfill). The working size can be below the provider’s limit.
 
 Two phrasings measured the same day, `log query range must not exceed 25 blocks`
 (`eth.blockrazor.xyz`) and `maximum [from, to] blocks distance: 2000` (`evm.cronos.org`), are
 narrowed from the release after 5.22.0. Up to 5.22.0 nuthatch treats them as a failing endpoint: it
 retries the same width, and the backfill can stop on it. On those versions give the backfill a window
-under the limit with `--window`, which nuthatch never widens past.
+below the limit with `--window`. Leave room for overlap between requests.
 
-`nuthatch doctor` measures the range limit directly, by doubling the span until the endpoint refuses,
-so you need not read it from the message:
+For example, on a fresh [Quickstart](/docs/start/quickstart/) nest with a 100-block limit, use this
+in place of the step 3 command:
+
+```sh
+nuthatch dev --detach --wait-rows --backfill 300 --window 98
+```
+
+In a loopback replay with 5.25.6, `--window 100` requested 100 new blocks plus two from the
+previous window. The provider rejected that 102-block request. With `--window 98` every request
+fit. Both runs returned each Transfer at the window boundary once. `--backfill 300` sets the
+starting point for a fresh nest, while `--window` controls how much it fetches at a time.
+
+`nuthatch doctor` estimates a working window, by doubling the span until the endpoint refuses,
+so the last successful probe can fall below the actual limit:
 
 ```text
 $ nuthatch doctor --rpc https://polygon-bor-rpc.publicnode.com --address 0x3c499c542cef5e3811e1192ce70d8cc03d5c3359
@@ -80,3 +91,11 @@ no window size gets round it; a backfill from deployment needs an archive endpoi
 `--rpc`. `nuthatch init` finds the deployment block itself, by binary search over `eth_getCode`, so a
 nest starts there rather than at block 0. That search needs old state too: on an endpoint without it,
 `init` prints `deployment block undetected` and asks for `--start-block`.
+
+## Run this on your own contracts
+
+[Install nuthatch](/docs/start/install/) and set `NUTHATCH_RPC` to your endpoint before
+[Quickstart step 2](/docs/start/quickstart/#2-scaffold-a-nest-from-an-address). Use your contract
+address, chain and alias. For the first query in step 4, replace `weth__transfer` with a table
+from your generated `schema.json`. Check `/ready` for `lag_blocks` before treating the count as
+complete. `--wait-rows` only waits for the first rows.
