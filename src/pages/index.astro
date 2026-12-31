@@ -12,7 +12,6 @@ const GH = 'https://github.com/nuthatch-org/nuthatch';
 const live = [
   { nest: 'sablier-xdc', what: 'Sablier streams on XDC', sql: 'SELECT count(*) AS streams FROM lockup_v2_0__create_lockup_linear_stream' },
   { nest: 'maverick-v1-bsc', what: 'Maverick V1 swaps on BNB Chain', sql: 'SELECT count(*) AS swaps FROM maverick_pool__swap' },
-  { nest: 'mpamm-monad', what: 'mpAMM swaps on Monad', sql: 'SELECT count(*) AS swaps FROM capricorn_pool__swap' },
   { nest: 'spendshield-aevum', what: 'SpendShield agent payments', sql: 'SELECT count(*) AS payments FROM spend_shield__agent_paid' },
 ].map((n) => ({ ...n, href: `/nests/${n.nest}/sql?q=${encodeURIComponent(n.sql)}` }));
 

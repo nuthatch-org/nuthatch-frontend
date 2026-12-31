@@ -18,7 +18,7 @@ chain.
 The default stall window is 15 minutes (900 seconds). It is always at least three times the
 `freshness.poll_interval_secs` reported by that nest. Set `NUTHATCH_STALL_WINDOW_MS` to change the default,
 or edit `STALL_OVERRIDES` in the script for a per-nest value. Poll intervals up to five minutes and the
-proposed 15-minute mpamm-monad interval therefore get windows of at least 15 and 45 minutes. Two
+a 15-minute interval therefore get windows of at least 15 and 45 minutes. Two
 consecutive bad readings are required. One alert is sent on becoming bad and one on recovery; an unchanged
 bad state is quiet.
 
