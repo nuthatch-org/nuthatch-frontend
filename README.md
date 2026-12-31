@@ -19,14 +19,15 @@ loads none of them.
 
 ```
 public/
-  fonts/                 self-hosted, subset variable fonts (Space Grotesk, JetBrains Mono)
-  favicon.svg            the nuthatch badge: a cream mark on a dark rounded tile, amber eye
+  fonts/                 self-hosted Bodoni Moda headlines and Space Grotesk wordmark
+  brick-tokens.css       Showcase copy of docs/brick-tokens.css
   install.sh             fetches the release binary for your platform and verifies its checksum
   llms.txt               concise, agent-legible product summary
   llms-full.txt          full description for language models
   robots.txt             welcomes crawlers; points at the sitemap and llms files
   sitemap.xml            three URLs
 src/
+  pages/favicon.svg.ts   generates the badge from shared colours before scripts/og/render.mjs runs
   layouts/Layout.astro   <head>, fonts, meta, skip link, nav + footer
   components/
     Nav.astro            sticky nav + CSS-only light/dark toggle (:has() checkbox hack)

@@ -132,11 +132,11 @@ const receiver = 'https://github.com/nuthatch-org/nuthatch/tree/main/count/recei
     background: var(--bg-elev); padding: 1.2rem 1.3rem;
   }
   .cap {
-    display: block; font-family: 'JetBrains Mono', monospace;
+    display: block; font-family: var(--mono);
     font-size: 0.625rem; letter-spacing: 0.12em; text-transform: uppercase;
     color: var(--accent); margin-bottom: 0.4rem;
   }
-  .big { font-family: 'JetBrains Mono', monospace; font-size: clamp(1.778rem, 6vw, 2.489rem); color: var(--text); }
+  .big { font-family: var(--mono); font-size: clamp(1.778rem, 6vw, 2.489rem); color: var(--text); }
   .since { color: var(--text-muted); font-size: 0.8125rem; margin: 0.8rem 0 2.5rem; }
   .breakdowns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
   .breakdowns[hidden] { display: none; }
@@ -144,7 +144,7 @@ const receiver = 'https://github.com/nuthatch-org/nuthatch/tree/main/count/recei
   .breakdowns dl { margin: 0; display: grid; gap: 0.3rem; }
   .breakdowns dl div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
   .breakdowns dt { color: var(--text-muted); overflow-wrap: anywhere; }
-  .breakdowns dd { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text); }
+  .breakdowns dd { margin: 0; font-family: var(--mono); font-size: 0.75rem; color: var(--text); }
   .notes h2 { margin-top: 2rem; }
   .notes p { color: var(--text-muted); font-size: 0.875rem; line-height: 1.65; margin: 0 0 1rem; max-width: 72ch; }
 </style>

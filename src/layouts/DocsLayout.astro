@@ -83,7 +83,7 @@ const groups = DOCS_GROUPS.map((g) => ({
   .docs-nav > summary { display: none; }
   .docs-nav > summary::-webkit-details-marker { display: none; }
   .docs-nav-label {
-    display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem;
+    display: block; font-family: var(--mono); font-size: 0.6875rem;
     letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
     margin-bottom: 1rem;
   }
@@ -132,11 +132,11 @@ const groups = DOCS_GROUPS.map((g) => ({
   .prose :global(th), .prose :global(td) { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); color: var(--text-muted); }
   .prose :global(th) { color: var(--text); font-weight: 600; white-space: nowrap; }
   .prose :global(code) {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.86em;
+    font-family: var(--mono); font-size: 0.86em;
     background: color-mix(in srgb, var(--text) 8%, transparent); padding: 0.12em 0.36em; border-radius: 5px;
   }
   .prose :global(pre) {
-    background: var(--bg-code, #1b1a17); border: 1px solid var(--border); border-radius: var(--radius, 10px);
+    background: var(--bg-code); border: 1px solid var(--border); border-radius: var(--radius, 10px);
     padding: 1rem 1.1rem; overflow-x: auto; margin: 0 0 1.5rem; font-size: 0.75rem; line-height: 1.6;
   }
   .prose :global(pre code) { background: none; padding: 0; border-radius: 0; font-size: inherit; }

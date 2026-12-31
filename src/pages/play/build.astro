@@ -90,9 +90,8 @@ import Layout from '../../layouts/Layout.astro';
   /* Global under .builder because build.js makes most of the page's elements. */
   .builder {
     --panel: var(--bg-elev); --ink: var(--text); --faint: var(--text-muted); --line: var(--border-hi);
-    --code: var(--bg-inset); --err: var(--bad); --accent-ink: var(--bg);
+    --code: var(--bg-inset); --err: var(--bad);
   }
-  :root[data-theme='light'] .builder { --err: var(--bad); --accent-ink: #fff; }
   .builder.page { padding-block: 2rem 4rem; }
   .builder .pg-narrow { max-width: 62rem; }
   .builder h1 { margin: 0.2rem 0 0.4rem; }
@@ -103,7 +102,7 @@ import Layout from '../../layouts/Layout.astro';
   .builder input, .builder button, .builder textarea, .builder select { font: inherit; color: inherit; }
   .builder input, .builder select { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; }
   .builder .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .builder #address { flex: 1 1 26rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .builder #address { flex: 1 1 26rem; font-family: var(--mono); }
   .builder #alias, .builder #start { flex: 0 1 11rem; }
   .builder #rpc, .builder #second { flex: 1 1 18rem; }
   .builder #name { flex: 0 1 14rem; }
@@ -114,16 +113,16 @@ import Layout from '../../layouts/Layout.astro';
   .builder #status.err { color: var(--err); }
   .builder #view-check.err { color: var(--err); white-space: pre-wrap; }
   .builder .card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 10px 12px; margin-bottom: 8px; }
-  .builder .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; overflow-wrap: anywhere; }
+  .builder .mono { font-family: var(--mono); font-size: 0.75rem; overflow-wrap: anywhere; }
   .builder .faint { color: var(--faint); }
   .builder #contracts .card { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
   .builder #identity { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; }
   .builder #tables { display: flex; flex-wrap: wrap; gap: 6px; }
   .builder .pill { background: var(--code); border-radius: 999px; padding: 2px 10px; }
-  .builder textarea { width: 100%; min-height: 220px; resize: vertical; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; }
+  .builder textarea { width: 100%; min-height: 220px; resize: vertical; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 0.75rem; }
   .builder #out[hidden], .builder #query-box[hidden] { display: none; }
   .builder .wrap-table { overflow: auto; max-height: 50vh; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-  .builder table { border-collapse: collapse; font-size: 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .builder table { border-collapse: collapse; font-size: 0.75rem; font-family: var(--mono); }
   .builder th, .builder td { padding: 4px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: left; }
   .builder th { position: sticky; top: 0; background: var(--code); font-weight: 600; }
 </style>

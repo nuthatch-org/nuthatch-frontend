@@ -137,7 +137,7 @@ const isGroup = (item: Link | Group): item is Group => 'links' in item;
   }
   .brand {
     display: inline-flex; align-items: center; gap: 0.5rem; flex-shrink: 0;
-    color: var(--text); font-family: var(--font-display); font-weight: 600; letter-spacing: -0.06em; font-size: 1.125rem;
+    color: var(--text); font-weight: 600; letter-spacing: -0.06em; font-size: 1.125rem;
     margin-right: auto;
   }
   .brand:hover { text-decoration: none; }
@@ -147,7 +147,7 @@ const isGroup = (item: Link | Group): item is Group => 'links' in item;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; flex-shrink: 0;
     margin-left: clamp(0.9rem, 2vw, 1.5rem); padding: 0.28rem 0.45rem 0.28rem 0.6rem;
     font: inherit; font-size: 0.75rem; color: var(--text-muted); cursor: pointer;
-    background: none; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: none; border: 1px solid var(--border-hi); border-radius: var(--radius-sm);
     transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
   }
   .nav-search[hidden] { display: none; }
@@ -174,7 +174,7 @@ const isGroup = (item: Link | Group): item is Group => 'links' in item;
   }
   /* Grows the tap target to 44px without growing the pill. */
   .nav-play::after { content: ''; position: absolute; inset: -7px -4px; }
-  .nav-play:hover { text-decoration: none; filter: brightness(1.08); }
+  .nav-play:hover { text-decoration: none; background: var(--gold); }
   .nav-play:active { transform: scale(0.98); }
   .nav-play svg { width: 11px; height: 11px; }
 
@@ -217,9 +217,9 @@ const isGroup = (item: Link | Group): item is Group => 'links' in item;
   .theme-input { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
   .theme-toggle {
     display: inline-flex; align-items: center; gap: 0.4rem;
-    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    font-family: var(--mono); font-size: 0.75rem;
     color: var(--text-muted); cursor: pointer; user-select: none;
-    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hi); border-radius: var(--radius-sm);
     padding: 0.22rem 0.6rem 0.22rem 0.5rem;
     transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
   }
@@ -259,7 +259,7 @@ const isGroup = (item: Link | Group): item is Group => 'links' in item;
     .nav-group { display: flex; flex-direction: column; }
     .nav-group-btn {
       pointer-events: none; padding: 0.9rem 0.8rem 0.3rem; cursor: default;
-      font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
+      font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.12em;
       text-transform: uppercase; color: var(--rust);
     }
     .nav-chevron { display: none; }

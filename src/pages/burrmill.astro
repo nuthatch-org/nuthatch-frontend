@@ -350,31 +350,28 @@ let batches = engine.sql("SELECT sum(amount) FROM t")?;`} />
   .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; }
   .hero::after {
     content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(90deg, rgba(23,22,20,0.94) 0%, rgba(23,22,20,0.6) 40%, rgba(23,22,20,0) 68%),
-                linear-gradient(180deg, rgba(23,22,20,0.5) 0%, rgba(23,22,20,0) 20%, rgba(23,22,20,0) 78%, var(--bg) 100%);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 94%, transparent) 0%, color-mix(in srgb, var(--bg) 84%, transparent) 55%, transparent 68%),
+                linear-gradient(180deg, color-mix(in srgb, var(--bg) 50%, transparent) 0%, transparent 20%, transparent 78%, var(--bg) 100%);
   }
   .scan {
     position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.2;
-    background: repeating-linear-gradient(180deg, transparent 0, transparent 2px, rgba(0,0,0,0.35) 3px, transparent 4px);
+    background: repeating-linear-gradient(180deg, transparent 0, transparent 2px, color-mix(in srgb, var(--shadow) 35%, transparent) 3px, transparent 4px);
   }
   @media (max-width: 1100px) {
-    .hero::after { background: linear-gradient(180deg, rgba(23,22,20,0.82) 0%, rgba(23,22,20,0.72) 55%, rgba(23,22,20,0.88) 78%, var(--bg) 100%); }
+    .hero::after { background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 82%, transparent) 0%, color-mix(in srgb, var(--bg) 84%, transparent) 55%, color-mix(in srgb, var(--bg) 88%, transparent) 78%, var(--bg) 100%); }
   }
   /* The scene is drawn for dark, so in the light theme the hero stays a dark band. */
   :root[data-theme='light'] .hero {
-    --bg: #171614; --bg-code: #1b1a17; --bg-inset: #262420; --border: rgba(255, 255, 255, 0.09); --border-hi: rgba(255, 255, 255, 0.16);
-    --text: #ece9e3; --text-muted: #9c978c; --text-faint: #6e6a61; --accent: #d0704f; --accent-ink: #f2cbbb;
-    --on-accent: #171614; --pale-accent-bg: rgba(208, 112, 79, 0.12);
     background: var(--bg); color: var(--text); color-scheme: dark;
   }
-  .hero .btn-ghost { background: rgba(23, 22, 20, 0.6); }
+  .hero .btn-ghost { background: color-mix(in srgb, var(--bg) 60%, transparent); }
   .rest { padding-top: clamp(1rem, 3vw, 2rem); }
   .page { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(4rem, 9vw, 6.5rem); }
   .page section { padding-block: 0; }
   .head h1 { margin-bottom: 1.4rem; }
   .lede { color: var(--text); font-size: 1rem; line-height: 1.7; margin-bottom: 1.6rem; }
   .cta { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1rem; }
-  .asof { font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem; color: var(--text-muted); }
+  .asof { font-family: var(--mono); font-size: 0.6875rem; color: var(--text-muted); }
 
   .block { margin-top: clamp(3.5rem, 7vw, 5rem); }
   .block > .section-label { color: var(--rust); }
@@ -386,13 +383,13 @@ let batches = engine.sql("SELECT sum(amount) FROM t")?;`} />
   .item, .loss, .step { padding: 1.2rem 1.35rem; transition: border-color 0.18s var(--ease), transform 0.18s var(--ease); }
   .item:hover, .loss:hover, .step:hover { border-color: var(--border-hi); transform: translateY(-3px); }
   .k {
-    display: block; font-family: 'JetBrains Mono', monospace; font-size: 0.625rem; letter-spacing: 0.12em;
+    display: block; font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.12em;
     text-transform: uppercase; color: var(--accent); margin-bottom: 0.55rem;
   }
   .item h3, .loss h3, .step h3 { font-size: 1rem; margin-bottom: 0.45rem; }
   .item p, .loss p, .step p { color: var(--text-muted); font-size: 0.8125rem; line-height: 1.62; }
   .more { margin-top: 0.7rem; }
-  .more a { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+  .more a { font-family: var(--mono); font-size: 0.75rem; }
   .tag { background: var(--pale-rust-bg); color: var(--accent-ink); margin-bottom: 0.6rem; display: inline-block; }
 
   .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 3.5rem); align-items: start; }
@@ -402,10 +399,10 @@ let batches = engine.sql("SELECT sum(amount) FROM t")?;`} />
   .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
   .ctable { width: 100%; border-collapse: collapse; min-width: 52rem; font-size: 0.75rem; }
   .ctable th, .ctable td { text-align: left; padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text); line-height: 1.5; }
-  .ctable thead th { font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 500; }
+  .ctable thead th { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.02em; color: var(--text-muted); font-weight: 500; }
   .ctable tbody tr:last-child th, .ctable tbody tr:last-child td { border-bottom: 0; }
   .ct-feature { font-weight: 500; width: 24%; color: var(--text-muted) !important; }
-  .num { font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+  .num { font-family: var(--mono); white-space: nowrap; }
   .ct-us { background: var(--pale-blue-bg); }
   thead .ct-us { color: var(--accent-ink); font-weight: 600; }
   td:last-child { color: var(--text-muted); }

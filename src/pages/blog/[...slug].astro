@@ -49,12 +49,12 @@ const fmt = (d: Date) =>
      manifesto and roadmap share - a post carries wide code blocks and tables that 44rem crops. */
   .post { max-width: 58rem; }
   .back {
-    display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem;
+    display: inline-block; font-family: var(--mono); font-size: 0.6875rem;
     color: var(--text-muted); margin-bottom: 1.6rem;
   }
   .back:hover { color: var(--text); text-decoration: none; }
   .meta {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem;
+    font-family: var(--mono); font-size: 0.6875rem;
     color: var(--text-muted); margin: 0.5rem 0 2.4rem;
   }
   h1 { font-size: clamp(1.689rem, 4vw, 2.489rem); line-height: 1.1; margin-bottom: 0.4rem; letter-spacing: -0.025em; }
@@ -88,7 +88,7 @@ const fmt = (d: Date) =>
 
   /* Inline code + Shiki code blocks. */
   .prose :global(code) {
-    font-family: 'JetBrains Mono', monospace; font-size: 0.86em;
+    font-family: var(--mono); font-size: 0.86em;
     background: color-mix(in srgb, var(--text) 8%, transparent);
     padding: 0.12em 0.36em; border-radius: 5px;
   }
