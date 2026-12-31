@@ -63,6 +63,8 @@ import Layout from '../../layouts/Layout.astro';
       <div id="query-box" hidden>
         <textarea id="q" spellcheck="false" style="min-height:96px"></textarea>
         <div class="row"><button id="query" class="go">Run</button><span id="qstatus" class="faint"></span></div>
+        <p id="result-coverage" class="faint" aria-live="polite" hidden></p>
+        <button id="rerun" class="quiet" hidden>Rerun with current data</button>
         <div class="wrap-table"><table id="result"></table></div>
       </div>
   
@@ -78,9 +80,52 @@ import Layout from '../../layouts/Layout.astro';
     // A new query empties the old result table at once, so a query that fails (its message is in #qstatus)
     // never sits above the previous query's rows. build.js fills the table again when rows arrive.
     (function () {
+      // build.js shows any query reply, so a slow older one would replace the newest result. Drop it here:
+      // this listener is added before build.js sets worker.onmessage, so it is called first.
+      if (typeof Worker === "function") {
+        window.Worker = class extends Worker {
+          constructor(url, options) {
+            super(url, options);
+            var latest = 0;
+            this.addEventListener("message", function (event) {
+              if (event.data.id < latest) event.stopImmediatePropagation();
+            });
+            this.postMessage = (message) => {
+              if (message.type === "query") latest = message.id;
+              super.postMessage(message);
+            };
+          }
+        };
+      }
       var run = document.getElementById("query");
       var result = document.getElementById("result");
       if (run && result) run.addEventListener("click", function () { result.replaceChildren(); }, true);
+      var coverage = document.getElementById("result-coverage");
+      var rerun = document.getElementById("rerun");
+      var progress = document.getElementById("progress");
+      var sealed = document.getElementById("sealed");
+      if (!run || !result || !coverage || !rerun || !progress || !sealed) return;
+      var original = null;
+      function current() { return [progress.textContent, sealed.textContent].filter(Boolean).join(" · "); }
+      function refresh() {
+        var visible = original !== null && result.childElementCount > 0;
+        var stale = visible && original !== current();
+        coverage.hidden = !visible;
+        coverage.textContent = visible ? "Coverage at query start: " + (original || "Unknown") +
+          (stale ? " Data or indexing status has changed since this query. Rerun for current data." : "") : "";
+        rerun.hidden = !stale;
+      }
+      run.addEventListener("click", function () {
+        original = current();
+        coverage.hidden = true;
+        rerun.hidden = true;
+      }, true);
+      rerun.addEventListener("click", function () { run.click(); });
+      // Capture before dispatch: indexing can advance while the query is in flight.
+      var observer = new MutationObserver(refresh);
+      [progress, sealed, result].forEach(function (element) {
+        observer.observe(element, { childList: true, subtree: true, characterData: true });
+      });
     })();
   </script>
   <script is:inline type="module" src="/play/build.js"></script>
