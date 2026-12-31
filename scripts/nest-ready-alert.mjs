@@ -10,7 +10,6 @@ const STALL_OVERRIDES = new Map(
   Object.entries({
     // Explicit defaults document the per-nest knob; edit this map for exceptions.
     'beefy-hyperevm': DEFAULT_STALL_WINDOW_MS,
-    'maverick-v1-bsc': DEFAULT_STALL_WINDOW_MS,
     'pharos-eth': DEFAULT_STALL_WINDOW_MS,
     'poh-registry': DEFAULT_STALL_WINDOW_MS,
     'ens-registrar': DEFAULT_STALL_WINDOW_MS,
@@ -20,7 +19,7 @@ const STALL_OVERRIDES = new Map(
 const EXCLUDED = new Set([
   'irmarket', 'rotki-demo', 'gmechain-exchange', 'arc-usdc', 'base-usdc', 'gooddollar-xdc',
   'ens-registrar', 'pharos-eth', 'beefy-hyperevm', 'poh-registry', 'base-history',
-  'mpamm-monad', 'ponsfamily-v3',
+  'mpamm-monad', 'ponsfamily-v3', 'sablier-xdc', 'spendshield-aevum', 'maverick-v1-bsc',
   // The same nest under its site id and its other name, alter-gnosis.
   'gnosis-history', 'alter-gnosis',
 ]);

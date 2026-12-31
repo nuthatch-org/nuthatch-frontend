@@ -26,36 +26,11 @@ import Layout from '../layouts/Layout.astro';
 
       <h2>The hosted demo MCP endpoint</h2>
       <p>
-        The Claude plugin directory edition is moving to a public, read-only demo nest at
-        <a href="https://nuthatch-indexer.com/nests/sablier-xdc/mcp">https://nuthatch-indexer.com/nests/sablier-xdc/mcp</a>
-        (Sablier's contracts on XDC). A request there sends the MCP call — the tool name and its
-        arguments, including any SQL — over HTTPS, together with ordinary HTTP headers. Vercel
-        receives it first and relays it to our host, and keeps its own request logs, which we do
-        not control. The nest has to receive the call in order to answer it. The data on the nest
-        is public demo data, not yours.
-      </p>
-      <p>
-        The nginx proxy in front of the nest writes an access log in the combined format, tagged
-        <code>nuthatch_public_sablier_xdc</code>, to the host's journal. That log holds the
-        caller's IP address (yours, as Vercel passes it on), the time, the request line (method,
-        path, and any query string), the status code, the response size, and the
-        <code>Referer</code> and <code>User-Agent</code> headers. It does not include the POST
-        body, so the JSON of a <code>POST /mcp</code> tool call is not in the access log. A GET
-        with a query string can include a SQL statement (for example
-        <code>GET /sql?q=...</code>).
-      </p>
-      <p>
-        There are also error logs. When a caller exceeds the rate limit, nginx writes a warning
-        with the caller's IP address and the request line, query string included. Caddy, which
-        terminates TLS on the host, has no access log for this name, but when it cannot get an
-        answer from the proxy it writes an error with the request line and the request headers,
-        including those that carry your address. The nest process is not started with
-        <code>--audit-log</code>, so it keeps no call audit log of statements or MCP arguments.
-      </p>
-      <p>
-        The journal is capped at 1&nbsp;GB on that host, with no fixed time retention configured.
-        The same records are also forwarded to the host syslog, which is rotated weekly, or sooner
-        once a file passes 200&nbsp;MB, and kept for four rotations.
+        The public demo nest at <code>https://nuthatch-indexer.com/nests/sablier-xdc/mcp</code>, which the
+        Claude plugin directory edition used, was retired on 31 December 2026. Calls to it now get a 404
+        from Vercel, which keeps its own request logs, and are no longer relayed to our host. Access logs
+        from before then, which hold caller IP addresses and request lines, sit in a journal capped at
+        1&nbsp;GB and in a syslog rotated weekly and kept for four rotations.
       </p>
 
       <h2>Older copies of the plugin</h2>

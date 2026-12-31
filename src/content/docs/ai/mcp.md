@@ -23,21 +23,6 @@ Then ask questions:
 
 > "What were the ten largest transfers this week, and were any of the senders flagged?"
 
-## Try it against a live nest, with nothing installed
-
-A public nest of [Sablier on XDC](/nests/sablier-xdc/) runs read-only, with no key and no sign-up. It
-speaks MCP over HTTP, so an agent can connect to it without a local nest or a binary:
-
-```sh
-claude mcp add --transport http sablier-xdc https://nuthatch-indexer.com/nests/sablier-xdc/mcp
-```
-
-Then ask: *"How many Sablier v2.0 linear streams were created on XDC, and which are the five most recent?"*
-It answers `SELECT` and `WITH` only, with no admin routes, at most 30 queries a minute per address, and
-each query is cut off at 10 seconds and 5,000 rows. Its `provenance` says what block a figure is current
-to. The [privacy page](/privacy/) says what a call leaves in its logs, and how it runs is in
-[docs/hosted-nests.md](https://github.com/nuthatch-org/nuthatch/blob/main/docs/hosted-nests.md).
-
 ## Per-client setup
 
 Every client uses the same server entry - only where you put it differs. The entry is:

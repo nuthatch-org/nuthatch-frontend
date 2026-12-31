@@ -19,11 +19,6 @@ Start MCP authoring: `nuthatch mcp --authoring`.
 
 The MCP server also answers over HTTP at `/mcp`.
 
-Try it without installing anything: a live read-only nest of Sablier on XDC, no key, rate-limited per address,
-at https://nuthatch-indexer.com/nests/sablier-xdc.
-SQL: `curl -sG https://nuthatch-indexer.com/nests/sablier-xdc/sql --data-urlencode 'q=SELECT count(*) FROM lockup_v2_0__create_lockup_linear_stream'`.
-MCP: `claude mcp add --transport http sablier-xdc https://nuthatch-indexer.com/nests/sablier-xdc/mcp`.
-
 Release history: https://nuthatch-indexer.com/changelog.md
 
 Embedded mode is one process with no external services: no Postgres, no Docker, no IPFS, no account.
