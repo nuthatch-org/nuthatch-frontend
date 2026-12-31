@@ -80,6 +80,23 @@ import Layout from '../../layouts/Layout.astro';
     // A new query empties the old result table at once, so a query that fails (its message is in #qstatus)
     // never sits above the previous query's rows. build.js fills the table again when rows arrive.
     (function () {
+      // build.js shows any query reply, so a slow older one would replace the newest result. Drop it here:
+      // this listener is added before build.js sets worker.onmessage, so it is called first.
+      if (typeof Worker === "function") {
+        window.Worker = class extends Worker {
+          constructor(url, options) {
+            super(url, options);
+            var latest = 0;
+            this.addEventListener("message", function (event) {
+              if (event.data.id < latest) event.stopImmediatePropagation();
+            });
+            this.postMessage = (message) => {
+              if (message.type === "query") latest = message.id;
+              super.postMessage(message);
+            };
+          }
+        };
+      }
       var run = document.getElementById("query");
       var result = document.getElementById("result");
       if (run && result) run.addEventListener("click", function () { result.replaceChildren(); }, true);

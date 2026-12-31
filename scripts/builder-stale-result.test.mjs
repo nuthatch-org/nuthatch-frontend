@@ -62,3 +62,27 @@ test("later windows retain the early coverage and rerunning returns three withou
   assert.match(elements['result-coverage'].textContent, /300 of 300/);
   assert.equal(elements.rerun.hidden, true);
 });
+
+test("a reply to a superseded query never reaches build.js", () => {
+  const sent = [];
+  class FakeWorker extends EventTarget {
+    postMessage(message) { sent.push(message); }
+  }
+  const window = {};
+  vm.runInNewContext(script, { window, Worker: FakeWorker, document: { getElementById: () => null } });
+  const worker = new window.Worker("build-worker.js");
+  const seen = [];
+  worker.addEventListener("message", ({ data }) => seen.push(data)); // where build.js sets onmessage
+  const reply = (data) => worker.dispatchEvent(Object.assign(new Event("message"), { data }));
+  worker.postMessage({ type: "query", id: 1 });
+  worker.postMessage({ type: "query", id: 2 });
+  reply({ type: "rows", id: 2 });
+  reply({ type: "rows", id: 1 });
+  reply({ type: "error", id: 1 });
+  reply({ type: "progress" });
+  worker.postMessage({ type: "views", id: 3 });
+  reply({ type: "rows", id: 2 });
+  reply({ type: "error", id: 3 });
+  assert.deepEqual(seen.map((m) => `${m.type} ${m.id}`), ["rows 2", "progress undefined", "rows 2", "error 3"]);
+  assert.equal(sent.length, 3, "messages still reach the worker");
+});
