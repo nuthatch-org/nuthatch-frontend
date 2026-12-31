@@ -147,7 +147,7 @@ const isGroup = (item: Link | Group): item is Group => 'links' in item;
     display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; flex-shrink: 0;
     margin-left: clamp(0.9rem, 2vw, 1.5rem); padding: 0.28rem 0.45rem 0.28rem 0.6rem;
     font: inherit; font-size: 0.75rem; color: var(--text-muted); cursor: pointer;
-    background: none; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: none; border: 1px solid var(--border-hi); border-radius: var(--radius-sm);
     transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
   }
   .nav-search[hidden] { display: none; }
@@ -219,7 +219,7 @@ const isGroup = (item: Link | Group): item is Group => 'links' in item;
     display: inline-flex; align-items: center; gap: 0.4rem;
     font-family: var(--mono); font-size: 0.75rem;
     color: var(--text-muted); cursor: pointer; user-select: none;
-    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hi); border-radius: var(--radius-sm);
     padding: 0.22rem 0.6rem 0.22rem 0.5rem;
     transition: border-color 0.18s var(--ease), color 0.18s var(--ease);
   }

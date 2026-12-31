@@ -11,7 +11,7 @@ test('Showcase serves the same tokens as Astro', () => {
 
 test('UI colours come from the shared tokens', () => {
   const violations = [];
-  for (const dir of ['src', 'public']) {
+  for (const dir of ['src', 'public', 'scripts/og']) {
     for (const file of readdirSync(dir, { recursive: true })) {
       if (!/\.(astro|css|html|[cm]?[jt]sx?|svg|webmanifest)$/.test(file) || file === 'brick-tokens.css') continue;
       const path = dir + '/' + file;
