@@ -80,3 +80,7 @@ nuthatch cannot tell a false `[]` from a quiet range any better than your script
 try. On an endpoint that keeps old state, `nuthatch doctor` also asks for the logs of blocks 1 to 10,
 and reports `old logs not established` when the answer is empty rather than counting it as history
 served. For your own contract, run the check above against your endpoint before a long backfill.
+
+## Run this on your own contracts
+
+[Install nuthatch](/docs/start/install/), then follow the [Quickstart](/docs/start/quickstart/) with your own contract address and RPC endpoint: `nuthatch init` and `nuthatch dev` read its history once and keep it locally, so your app queries a local copy instead of `eth_getLogs`.
