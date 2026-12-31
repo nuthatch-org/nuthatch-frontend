@@ -1,29 +1,15 @@
-/* Shared look for the blog social cards: the Foundry warm brick theme at 1200x630, laid out like
-   public/og.png. Same tokens as src/styles/global.css. */
+@import "../../docs/brick-tokens.css";
+
+/* The renderer opens file URLs, so resolve both fonts relative to this sheet. */
 @font-face {
   font-family: "Space Grotesk";
   src: url("../../public/fonts/space-grotesk.woff2") format("woff2");
   font-weight: 300 700;
 }
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("../../public/fonts/jetbrains-mono.woff2") format("woff2");
-  font-weight: 400 700;
-}
-:root {
-  --bg: #171614;
-  --bg-code: #1b1a17;
-  --border: rgba(255, 255, 255, 0.09);
-  --text: #ece9e3;
-  --text-muted: #9c978c;
-  --accent: #d0704f;
-  --accent-ink: #f2cbbb;
-  --pale-accent-bg: rgba(208, 112, 79, 0.12);
-  --bad: #e36b6b;
-  --ok: #86b592;
-  --warn: #cdb06a;
-  --sans: "Space Grotesk", sans-serif;
-  --mono: "JetBrains Mono", monospace;
+  font-family: "Bodoni Moda";
+  src: url("../../public/fonts/bodoni-moda-latin-wght.woff2") format("woff2");
+  font-weight: 400 900;
 }
 * {
   box-sizing: border-box;
@@ -59,6 +45,7 @@ body {
   gap: 20px;
 }
 .brand {
+  font-family: "Space Grotesk", var(--sans);
   display: flex;
   align-items: center;
   gap: 18px;
@@ -102,8 +89,9 @@ body {
   flex-direction: column;
 }
 h1 {
+  font-family: var(--display);
   margin-block: auto;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 88px;
   line-height: 1.04;
   letter-spacing: -0.035em;

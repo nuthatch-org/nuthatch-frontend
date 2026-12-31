@@ -70,8 +70,7 @@ import Layout from '../../layouts/Layout.astro';
 </Layout>
 <style is:global>
   /* Global under .live: live.js builds the table and lists, which scoped styles cannot reach. */
-  .live { --panel: var(--bg-elev); --ink: var(--text); --faint: var(--text-muted); --line: var(--border-hi); --code: var(--bg-inset); --err: var(--bad); --accent-ink: var(--bg); }
-  :root[data-theme='light'] .live { --err: var(--bad); --accent-ink: #fff; }
+  .live { --panel: var(--bg-elev); --ink: var(--text); --faint: var(--text-muted); --line: var(--border-hi); --code: var(--bg-inset); --err: var(--bad); }
   .live.page { padding-block: 2rem 4rem; }
   .live .pg-wide { max-width: 80rem; }
   .live h1 { margin: 0.2rem 0 0.4rem; }
@@ -86,7 +85,7 @@ import Layout from '../../layouts/Layout.astro';
   .live input { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; max-width: 100%; }
   .live input.short { width: 6rem; }
   .live #rpc { flex: 1 1 16rem; }
-  .live #entity { flex: 0 1 18rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem; }
+  .live #entity { flex: 0 1 18rem; font-family: var(--mono); font-size: 0.75rem; }
   .live #status { margin: 10px 0; color: var(--faint); font-size: 0.8125rem; }
   .live #status.err, .live .err { color: var(--err); font-size: 0.75rem; }
   .live .cursor { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: 10px; }
@@ -94,16 +93,16 @@ import Layout from '../../layouts/Layout.astro';
   .live .stat .v { font-size: 1.125rem; font-weight: 650; overflow-wrap: anywhere; }
   .live .stat .k { color: var(--faint); font-size: 0.6875rem; }
   .live #reorgs { margin: 6px 0; padding-left: 1.1rem; }
-  .live textarea { width: 100%; min-height: 80px; resize: vertical; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; }
+  .live textarea { width: 100%; min-height: 80px; resize: vertical; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: var(--mono); font-size: 0.8125rem; }
   .live #examples { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
-  .live .example { background: var(--code); border: 0; border-radius: 999px; padding: 3px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.6875rem; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .live #run { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 7px 16px; font-weight: 600; cursor: pointer; }
+  .live .example { background: var(--code); border: 0; border-radius: 999px; padding: 3px 10px; font-family: var(--mono); font-size: 0.6875rem; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .live #run { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 6px; padding: 7px 16px; font-weight: 600; cursor: pointer; }
   .live button:disabled { opacity: 0.5; cursor: progress; }
   .live .quiet { background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; color: var(--faint); }
-  .live .mono, .live #req { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; min-height: 1.4em; }
+  .live .mono, .live #req { font-family: var(--mono); overflow-wrap: anywhere; min-height: 1.4em; }
   .live .scroll { overflow: auto; max-height: 60vh; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin: 6px 0; }
   .live .scroll:has(table:empty) { display: none; }
-  .live table { border-collapse: collapse; font-size: 0.75rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .live table { border-collapse: collapse; font-size: 0.75rem; font-family: var(--mono); }
   .live th, .live td { padding: 4px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: left; }
   .live th { position: sticky; top: 0; background: var(--code); font-weight: 600; }
   .live details { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }

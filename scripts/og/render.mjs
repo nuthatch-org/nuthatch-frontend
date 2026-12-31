@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Renders the 1200x630 social cards (og:image / twitter:image) into public/og/.
+// Run npm run build first to generate dist/favicon.svg from the shared tokens.
 //
 //   node scripts/og/render.mjs            every card
 //   node scripts/og/render.mjs <name>...  only these: "site", "blog-default" or a post slug
