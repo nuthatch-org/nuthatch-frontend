@@ -11,6 +11,16 @@
   ],
   "redirects": [
     {
+      "source": "/showcase",
+      "destination": "/nests",
+      "permanent": false
+    },
+    {
+      "source": "/showcase/",
+      "destination": "/nests",
+      "permanent": false
+    },
+    {
       "source": "/play",
       "destination": "/play/",
       "permanent": true
@@ -45,26 +55,6 @@
     {
       "source": "/nests/bounty-nest/:path*",
       "destination": "https://bounties.nuthatch-indexer.com/:path*"
-    },
-    {
-      "source": "/nests/maverick-v1-bsc/:path*",
-      "destination": "https://maverick-v1-bsc.169.58.229.206.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/ponsfamily-v3/:path*",
-      "destination": "https://ponsfamily-v3.169.58.229.206.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/sablier-xdc/:path*",
-      "destination": "https://sablier-xdc.169.58.229.206.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/spendshield-aevum/:path*",
-      "destination": "https://spendshield-aevum.169.58.229.206.sslip.io/:path*"
-    },
-    {
-      "source": "/nests/mpamm-monad/:path*",
-      "destination": "https://mpamm-monad.169.58.229.206.sslip.io/:path*"
     },
     {
       "source": "/analytics/api/:path*",

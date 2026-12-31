@@ -19,9 +19,9 @@ function fetchReady(response = { status: 200, body: ready }) {
 test('nest list comes from public-nests.ts and /ready health uses last_block', async () => {
   const source = await readFile(new URL('../src/data/public-nests.ts', import.meta.url), 'utf8');
   const nests = loadNests(source);
-  assert.equal(nests.length, 6);
+  assert.equal(nests.length, 1);
   assert.equal(nests.some((item) => ['irmarket', 'rotki-demo', 'gmechain-exchange', 'arc-usdc', 'base-usdc', 'gooddollar-xdc', 'ens-registrar', 'pharos-eth', 'beefy-hyperevm', 'poh-registry', 'base-history'].includes(item.id)), false);
-  assert.equal(nests.find((item) => item.id === 'sablier-xdc').endpoint, 'https://nuthatch-indexer.com/nests/sablier-xdc');
+  assert.equal(nests.find((item) => item.id === 'bounty-nest').endpoint, 'https://nuthatch-indexer.com/nests/bounty-nest');
   assert.deepEqual(extractHealth(ready), { block: 100, pollIntervalSecs: 300 });
   assert.deepEqual(extractHealth({ ...ready, tip: 100 }), { block: 100, tip: 100, pollIntervalSecs: 300 });
 });

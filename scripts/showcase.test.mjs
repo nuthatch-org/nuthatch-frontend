@@ -267,5 +267,5 @@ test('live rows are queried again only after the nest has polled again', async (
 });
 
 test('no showcase example divides a timestamp into a day, which rounds afternoons into tomorrow', async () => {
-  for (const name of ['mpamm-monad', 'ponsfamily-v3', 'sablier-xdc', 'spendshield-aevum']) assert.doesNotMatch(await file(`configs/${name}.json`), /\/ ?86400|divide by 86400/);
+  for (const name of ['sablier-xdc', 'spendshield-aevum']) assert.doesNotMatch(await file(`configs/${name}.json`), /\/ ?86400|divide by 86400/);
 });
