@@ -1,5 +1,5 @@
 // A non-numeric start block must be refused, not shown as "block NaN" (#262),
-// on both ways of adding a contract: the button and Enter in the start field.
+// on every way of adding a contract: the button, and Enter in the start or address field.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -18,7 +18,8 @@ function load(value) {
   };
   const add = { addEventListener: (type, fn, capture) => listeners.push({ type, fn, capture }) };
   const status = { textContent: "", classList: { added: [], add(name) { this.added.push(name); } } };
-  const document = { getElementById: (id) => ({ add, start, status })[id] ?? null };
+  const address = { addEventListener: (type, fn, capture) => listeners.push({ type, fn, capture }) };
+  const document = { getElementById: (id) => ({ add, start, address, status })[id] ?? null };
   vm.runInNewContext(script, { document });
   return { listeners, start, status };
 }
@@ -43,6 +44,7 @@ test("a non-numeric start block is refused on click and on Enter", () => {
   assert.deepEqual(listeners.map(({ type, capture }) => [type, capture]), [
     ["click", true],
     ["keydown", true],
+    ["keydown", true],
   ]);
   for (const listener of listeners) {
     const ev = event("Enter");
@@ -51,12 +53,12 @@ test("a non-numeric start block is refused on click and on Enter", () => {
     assert.equal(ev.stopped, true);
   }
   assert.match(status.textContent, /whole number/);
-  assert.deepEqual(status.classList.added, ["err", "err"]);
+  assert.deepEqual(status.classList.added, ["err", "err", "err"]);
   assert.equal(start.focused, true);
 });
 
 test("an empty or numeric start block is left to build.js", () => {
-  for (const value of ["", "  ", "0", " 11693 "]) {
+  for (const value of ["", "  ", "0", " 11693 ", "9007199254740991"]) {
     const { listeners, status } = load(value);
     for (const listener of listeners) {
       const ev = event("Enter");
@@ -65,6 +67,17 @@ test("an empty or numeric start block is left to build.js", () => {
       assert.equal(ev.stopped, false, JSON.stringify(value));
     }
     assert.equal(status.textContent, "");
+  }
+});
+
+test("input that build.js would coerce or round is refused", () => {
+  for (const value of ["1e6", "12.5", "-1", "+5", "0x10", "17,030,000", "9007199254740992", "9007199254740993"]) {
+    const { listeners } = load(value);
+    for (const listener of listeners) {
+      const ev = event("Enter");
+      listener.fn(ev);
+      assert.equal(ev.stopped, true, JSON.stringify(value));
+    }
   }
 });
 

@@ -86,15 +86,17 @@ import Layout from '../../layouts/Layout.astro';
   <script is:inline id="start-block-guard">
   // build.js parses the start block with Number(...), so text becomes NaN and
   // is shown as "block NaN" instead of being refused. Refuse a non-empty,
-  // non-numeric value here, before build.js runs, on both ways of adding a
-  // contract: the button and Enter in the start field.
+  // non-numeric value here, before build.js runs, on every way of adding a
+  // contract: the button, and Enter in the start or address field. Past
+  // MAX_SAFE_INTEGER, Number(...) rounds to another block, so refuse that too.
   (function () {
     var add = document.getElementById("add");
     var start = document.getElementById("start");
+    var address = document.getElementById("address");
     var status = document.getElementById("status");
     function refuse(event) {
       var value = start.value.trim();
-      if (value === "" || /^\d+$/.test(value)) return;
+      if (value === "" || (/^\d+$/.test(value) && Number.isSafeInteger(Number(value)))) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (status) {
@@ -105,9 +107,11 @@ import Layout from '../../layouts/Layout.astro';
     }
     if (add && start) {
       add.addEventListener("click", refuse, true);
-      start.addEventListener("keydown", function (event) {
-        if (event.key === "Enter") refuse(event);
-      }, true);
+      [start, address].forEach(function (field) {
+        if (field) field.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") refuse(event);
+        }, true);
+      });
     }
   })();
 </script>
