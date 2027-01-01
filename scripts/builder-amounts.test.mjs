@@ -68,7 +68,7 @@ test("Builder preserves ERC-20 amounts from query through native copy", async (t
   for (const [i, amount] of expected.entries()) {
     await page.evaluate(() => navigator.clipboard.writeText(""));
     await cells.nth(i).evaluate(cell => window.getSelection().selectAllChildren(cell));
-    await page.keyboard.press("Control+c");
+    await page.keyboard.press("ControlOrMeta+c");
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), amount);
   }
 });
