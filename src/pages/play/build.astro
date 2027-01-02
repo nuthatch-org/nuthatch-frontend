@@ -112,6 +112,10 @@ import Layout from '../../layouts/Layout.astro';
           if (event.key === "Enter") refuse(event);
         }, true);
       });
+      // build.js reads the start field only after asking the RPC for the chain,
+      // past this guard, so lock the field while Add is running.
+      new MutationObserver(function () { start.readOnly = add.disabled; })
+        .observe(add, { attributes: true, attributeFilter: ["disabled"] });
     }
   })();
 </script>

@@ -16,12 +16,17 @@ function load(value) {
     addEventListener: (type, fn, capture) => listeners.push({ type, fn, capture }),
     focus() { this.focused = true; },
   };
-  const add = { addEventListener: (type, fn, capture) => listeners.push({ type, fn, capture }) };
+  const observed = [];
+  class MutationObserver {
+    constructor(fn) { this.fn = fn; }
+    observe(target, options) { observed.push({ target, options, fn: this.fn }); }
+  }
+  const add = { disabled: false, addEventListener: (type, fn, capture) => listeners.push({ type, fn, capture }) };
   const status = { textContent: "", classList: { added: [], add(name) { this.added.push(name); } } };
   const address = { addEventListener: (type, fn, capture) => listeners.push({ type, fn, capture }) };
   const document = { getElementById: (id) => ({ add, start, address, status })[id] ?? null };
-  vm.runInNewContext(script, { document });
-  return { listeners, start, status };
+  vm.runInNewContext(script, { document, MutationObserver });
+  return { listeners, start, status, add, observed };
 }
 
 function event(key) {
@@ -78,6 +83,18 @@ test("input that build.js would coerce or round is refused", () => {
       listener.fn(ev);
       assert.equal(ev.stopped, true, JSON.stringify(value));
     }
+  }
+});
+
+test("the start field is locked while Add is running", () => {
+  const { start, add, observed } = load("17030000");
+  assert.equal(observed.length, 1);
+  assert.equal(observed[0].target, add);
+  assert.deepEqual([...observed[0].options.attributeFilter], ["disabled"]);
+  for (const disabled of [true, false]) {
+    add.disabled = disabled;
+    observed[0].fn();
+    assert.equal(start.readOnly, disabled);
   }
 });
 
