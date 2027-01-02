@@ -83,6 +83,42 @@ import Layout from '../../layouts/Layout.astro';
       if (run && result) run.addEventListener("click", function () { result.replaceChildren(); }, true);
     })();
   </script>
+  <script is:inline id="removed-contract">
+    // Removing an indexed contract ends that index. build.js keeps its worker, which would go on answering
+    // from the removed contract, so stop it and empty what it drew. Index it builds the contracts left.
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var contracts = $("contracts");
+      if (!contracts || typeof Worker !== "function") return;
+      var indexer = null, indexed = [];
+      var line = function (card) { return card.firstElementChild.textContent; };
+      window.Worker = class extends Worker {
+        constructor(url, options) {
+          super(url, options);
+          indexer = this;
+          indexed = Array.from(contracts.children, line);
+        }
+      };
+      // Capture: the card is still here, before build.js's own handler takes it out.
+      contracts.addEventListener("click", function (event) {
+        var button = event.target.closest("button");
+        if (!button || !indexer || indexed.indexOf(line(button.parentElement)) < 0) return;
+        indexer.terminate();
+        indexer = null;
+        $("result").replaceChildren();
+        $("qstatus").textContent = $("sealed").textContent = "";
+        $("query-box").hidden = true;
+        // The offered query names a table of the old index: let build.js offer one again. Edited SQL stays.
+        if (/^SELECT (1|\* FROM "[^"]*" ORDER BY block_number DESC LIMIT 20)$/.test($("q").value)) $("q").value = "";
+        // build.js puts its "partial: from block N" line just above the progress line.
+        var partial = $("progress").previousElementSibling;
+        if (partial && /^partial:/.test(partial.textContent)) partial.hidden = true;
+        $("progress").textContent = "An indexed contract was removed. Press Index it to index the ones left.";
+        $("index").disabled = false;
+        $("index").textContent = "Index it";
+      }, true);
+    })();
+  </script>
   <script is:inline type="module" src="/play/build.js"></script>
 </Layout>
 
